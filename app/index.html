@@ -1,0 +1,1796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<title>OneClick — Offline File Sharing</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<style>
+  :root{
+    --bg:#0b1220; --card:rgba(255,255,255,.06); --line:rgba(255,255,255,.12);
+    --txt:#e2e8f0; --mut:#94a3b8; --acc:#6366f1; --acc2:#22d3ee;
+    --ok:#34d399; --bad:#f87171;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:radial-gradient(1200px 600px at 80% -10%,#1e293b,#0b1220);
+    color:var(--txt); min-height:100vh;
+  }
+  .screen{max-width:720px;margin:0 auto;padding:16px 14px 40px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;
+        padding:18px;margin:14px 0;backdrop-filter:blur(6px)}
+  h1{margin:6px 0 4px;font-size:34px}
+  h2{margin:0 0 12px;font-size:18px}
+  .muted{color:var(--mut);font-size:13px}
+  .logo{font-size:52px;line-height:1}
+  .tag{color:var(--mut);line-height:1.5}
+  .tag b{color:var(--txt)}
+  .steps{color:var(--mut);line-height:1.7;padding-left:20px;margin:14px 0}
+  .steps b{color:var(--txt)}
+  .pair-card{max-width:440px;margin:6vh auto 0;text-align:center}
+  .fld{display:block;text-align:left;margin:12px 0 4px;font-size:13px;color:var(--mut)}
+  .fld input{width:100%;margin-top:6px;padding:13px 14px;border-radius:12px;
+    border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--txt);font-size:16px;outline:none}
+  .fld input:focus{border-color:var(--acc2)}
+  #pinInput{font-size:26px;letter-spacing:12px;text-align:center;font-weight:700}
+  .btn{border:none;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:600;
+    cursor:pointer;color:#fff;background:rgba(255,255,255,.12);transition:.15s}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:linear-gradient(135deg,var(--acc),var(--acc2))}
+  .btn.big{width:100%;padding:15px;font-size:17px;margin-top:14px}
+  .btn.ghost{background:transparent;border:1px solid var(--line);color:var(--txt)}
+  .btn.sm{padding:7px 12px;font-size:13px}
+  .btn:disabled{opacity:.5;cursor:default}
+  .err{color:var(--bad);font-size:14px;margin:10px 0 0}
+  .hint{color:var(--mut);font-size:12.5px;line-height:1.6;margin-top:16px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:6px 2px 0;flex-wrap:wrap}
+  .brand{font-size:20px}
+  .top-actions{display:flex;align-items:center;gap:8px}
+  .pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;
+    padding:6px 12px;border-radius:99px;border:1px solid var(--line)}
+  .pill .dot{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+  .pill.off .dot{background:var(--bad)}
+  .urls{font-family:ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.3);
+    border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;
+    word-break:break-all;font-size:14px;line-height:1.7}
+  .pin-big{font-size:26px;letter-spacing:6px;color:var(--acc2)}
+  .qr-layout{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+  .qr-box{text-align:center;min-width:190px}
+  .qr-image{display:block;width:180px;height:180px;margin:8px auto;padding:6px;
+    background:#fff;border-radius:10px;image-rendering:pixelated}
+  .qr-count{font-size:13px;color:var(--acc2);margin:6px 0}
+  .qr-fallback{font-size:13px;color:var(--mut)}
+  .quota-info,.upload-summary{font-size:13px;color:var(--mut);margin:8px 0}
+  .recipient-batch{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:10px 0;background:rgba(255,255,255,.035)}
+  .recipient-options{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0}
+  .recipient-all-btn{margin:0 0 4px}
+  .recipient-option{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border:1px solid var(--line);border-radius:9px;font-size:12.5px;cursor:pointer}
+  .recipient-option input{accent-color:var(--acc2);margin:0}
+  .recipient-details{margin-top:8px}
+  .recipient-details summary{cursor:pointer;color:var(--acc2);font-size:12.5px;list-style:none}
+  .recipient-details summary::-webkit-details-marker{display:none}
+  .recipient-details summary:before{content:"▸ ";display:inline-block}
+  .recipient-details[open] summary:before{content:"▾ ";display:inline-block}
+  .recipient-summary{color:var(--mut);font-size:12.5px}
+  .quota-bar{height:6px;margin-top:6px}
+  .quota-bar>i{background:linear-gradient(90deg,var(--ok),var(--acc2))}
+  .upload-stats{font-size:12.5px;color:var(--acc2);margin-top:5px;min-height:18px}
+  .dev-row,.file-row{display:flex;align-items:center;gap:12px;padding:11px 4px;
+    border-bottom:1px solid rgba(255,255,255,.06)}
+  .dev-row:last-child,.file-row:last-child{border-bottom:none}
+  .avatar{width:40px;height:40px;border-radius:12px;flex:0 0 40px;
+    display:flex;align-items:center;justify-content:center;font-size:19px;
+    background:linear-gradient(135deg,var(--acc),var(--acc2))}
+  .avatar.dim{background:rgba(255,255,255,.12)}
+  .grow{flex:1;min-width:0}
+  .name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sub{color:var(--mut);font-size:12.5px;margin-top:2px;word-break:break-all}
+  .badge{font-size:11px;padding:3px 9px;border-radius:99px;white-space:nowrap}
+  .badge.you{background:rgba(52,211,153,.18);color:var(--ok)}
+  .badge.paired{background:rgba(99,102,241,.2);color:#a5b4fc}
+  .badge.unpaired{background:rgba(248,113,113,.15);color:var(--bad)}
+  .icon-btn{border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--txt);
+    border-radius:10px;width:38px;height:38px;font-size:17px;cursor:pointer;flex:0 0 38px}
+  .icon-btn:active{transform:scale(.94)}
+  .drop{border:2px dashed rgba(255,255,255,.25);border-radius:14px;padding:26px 14px;
+    text-align:center;cursor:pointer;transition:.15s}
+  .drop:hover,.drop.over{border-color:var(--acc2);background:rgba(34,211,238,.07)}
+  .up-row{padding:10px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .up-row:last-child{border-bottom:none}
+  .up-row.paused{opacity:.72}
+  .up-row.paused .bar>i{background:var(--mut)}
+  .transfer-actions{display:flex;gap:8px;margin-top:9px;flex-wrap:wrap}
+  .transfer-actions .btn{padding:6px 11px;font-size:12px}
+  .file-tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);border-radius:10px;padding:9px 13px;
+    background:rgba(255,255,255,.06);color:var(--mut);cursor:pointer;font-size:14px}
+  .tab.active{color:#fff;border-color:var(--acc2);background:rgba(99,102,241,.22)}
+  .file-direction{color:var(--acc2);font-size:12px;margin-top:3px}
+  .bar{height:8px;background:rgba(255,255,255,.1);border-radius:99px;overflow:hidden;margin-top:7px}
+  .bar>i{display:block;height:100%;width:0%;border-radius:99px;
+    background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .2s}
+  .empty{color:var(--mut);text-align:center;padding:14px 0;font-size:14px}
+  .received-toolbar{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+  .received-toolbar h2{margin-bottom:4px}
+  .received-tools{display:flex;gap:8px;margin-bottom:10px}
+  .received-search{width:100%;padding:11px 13px;border-radius:11px;border:1px solid var(--line);
+    background:rgba(0,0,0,.22);color:var(--txt);font-size:15px;outline:none}
+  .received-search:focus{border-color:var(--acc2)}
+  .category-filters{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 10px;scrollbar-width:thin}
+  .category-chip{flex:0 0 auto;border:1px solid var(--line);border-radius:99px;padding:7px 11px;
+    background:rgba(255,255,255,.05);color:var(--mut);cursor:pointer;font-size:12px;white-space:nowrap}
+  .category-chip span{opacity:.75;margin-left:4px}
+  .category-chip.active{color:#fff;border-color:var(--acc2);background:rgba(99,102,241,.25)}
+  .category-badge{display:inline-flex;align-items:center;gap:4px;margin-left:6px;padding:2px 7px;
+    border-radius:99px;background:rgba(34,211,238,.1);color:var(--acc2);font-size:11px;white-space:nowrap}
+  .category-form,.category-editor{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    padding:11px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.16)}
+  .category-form input,.category-editor select{min-width:0;flex:1;padding:9px 10px;border-radius:9px;
+    border:1px solid var(--line);background:rgba(0,0,0,.28);color:var(--txt);font-size:14px;outline:none}
+  .category-form input:focus,.category-editor select:focus{border-color:var(--acc2)}
+  .category-toolbar-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+  .category-manager{padding:11px;margin:0 0 10px;border:1px solid var(--line);border-radius:12px;background:rgba(0,0,0,.16)}
+  .category-manager-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .category-manage-row{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+  .category-name-input{flex:1;min-width:120px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);
+    background:rgba(0,0,0,.28);color:var(--txt);font-size:14px;outline:none}
+  .category-name-input:focus{border-color:var(--acc2)}
+  .category-manage-row .btn{padding:7px 10px;font-size:12px}
+  .category-editor .category-file-label{flex:1 1 180px;min-width:0;font-size:13px;color:var(--mut)}
+  .category-editor .category-file-label b{color:var(--txt);word-break:break-all}
+  .row-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto}
+  .row-actions .icon-btn{width:34px;height:34px;flex-basis:34px;font-size:15px}
+  .received-row .file-direction{line-height:1.5}
+  .live-row .file-direction{line-height:1.5}
+  .receipt-row{padding:11px 2px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .receipt-row:last-child{border-bottom:none}
+  .receipt-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .receipt-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:99px;
+    background:rgba(52,211,153,.14);color:var(--ok);font-size:11px;white-space:nowrap}
+  .receipt-hash{display:block;margin-top:5px;color:var(--mut);font:11px ui-monospace,Menlo,Consolas,monospace;
+    word-break:break-all;line-height:1.5}
+  .receipt-list .empty{padding:8px 0}
+  @media(max-width:520px){
+    .screen{padding-left:10px;padding-right:10px}
+    .card{padding:14px;border-radius:14px}
+    .file-row{gap:8px;align-items:flex-start}
+    .file-row .avatar{width:34px;height:34px;flex-basis:34px;font-size:16px;border-radius:10px}
+    .row-actions{gap:4px;padding-top:2px}
+    .row-actions .icon-btn{width:31px;height:31px;flex-basis:31px;font-size:14px}
+    .received-toolbar{gap:8px}
+    .received-toolbar .btn{padding:8px 10px;font-size:12px}
+    .category-form,.category-editor{align-items:stretch}
+    .category-form input,.category-editor select{flex-basis:100%}
+  }
+  #toasts{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:50;
+    display:flex;flex-direction:column;gap:8px;width:min(92vw,480px)}
+  .toast{background:#1e293b;border:1px solid var(--line);border-radius:12px;
+    padding:12px 16px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.4);
+    animation:slideup .25s ease}
+  @keyframes slideup{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- ============ PAIRING SCREEN ============ -->
+<section id="pairScreen" class="screen">
+  <div id="pairHost" class="card" hidden>
+    <h2>🖥️ OneClick laptop</h2>
+    <div class="qr-layout">
+      <div class="qr-box">
+        <p class="muted">Scan this QR code with your phone</p>
+        <img id="pairQr" class="qr-image" alt="OneClick pairing QR code" hidden>
+        <p id="pairQrTimer" class="qr-count"></p>
+        <p id="pairQrFallback" class="qr-fallback" hidden>QR unavailable; use the PIN.</p>
+      </div>
+      <div>
+        <p class="muted">Or enter this PIN on the phone.<br>It rotates every 3 minutes.</p>
+        <p>PIN: <b id="pairPin" class="pin-big"></b></p>
+      </div>
+    </div>
+    <div id="pairUrls" class="urls"></div>
+  </div>
+  <div class="card pair-card">
+    <div class="logo">⚡</div>
+    <h1>OneClick</h1>
+    <p class="tag">Share photos &amp; files between phone and laptop.<br>
+      <b>No internet. No login. No social-media apps.</b></p>
+    <ol class="steps" style="text-align:left">
+      <li>Turn on the <b>hotspot</b> on the laptop</li>
+      <li>Connect this device to that hotspot</li>
+      <li>Enter the <b>PIN</b> or scan the <b>QR code</b> shown on the laptop</li>
+    </ol>
+    <label class="fld">Device name
+      <input id="devName" type="text" maxlength="30" placeholder="My Phone">
+    </label>
+    <label class="fld">Pairing PIN (from laptop)
+      <input id="pinInput" type="text" inputmode="numeric" autocomplete="one-time-code"
+             maxlength="6" placeholder="••••••">
+    </label>
+    <button id="pairBtn" class="btn primary big">Connect</button>
+    <p id="pairErr" class="err" hidden></p>
+    <p class="hint">🔒 PIN pairing + HMAC-signed session tokens.<br>
+      Files never leave the hotspot — nothing goes to the internet.</p>
+  </div>
+</section>
+
+<!-- ============ MAIN SCREEN ============ -->
+<section id="mainScreen" class="screen" hidden>
+  <header class="topbar">
+    <div class="brand">⚡ <b>OneClick</b> <span id="srvName" class="muted"></span></div>
+    <div class="top-actions">
+      <span id="connPill" class="pill"><span class="dot"></span><span id="connTxt">Connected</span></span>
+      <button id="discBtn" class="btn ghost sm">Disconnect</button>
+    </div>
+  </header>
+
+  <div id="hostPanel" class="card" hidden>
+    <h2>🖥️ This is the host laptop</h2>
+    <div class="qr-layout">
+      <div class="qr-box">
+        <img id="hostQr" class="qr-image" alt="OneClick pairing QR code" hidden>
+        <p id="hostQrTimer" class="qr-count"></p>
+        <p id="hostQrFallback" class="qr-fallback" hidden>QR unavailable; use the PIN.</p>
+      </div>
+      <div class="grow">
+        <p class="muted">Open this address on your phone (same hotspot):</p>
+        <div id="hostUrls" class="urls"></div>
+        <p>Pairing PIN: <b id="hostPin" class="pin-big"></b>
+           <span id="pinTimer" class="muted"></span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📡 Devices on this hotspot</h2>
+    <div id="deviceList"></div>
+  </div>
+
+  <div class="card">
+    <h2>🔁 Live sharing <span id="liveCount" class="muted"></span></h2>
+    <div id="liveTransferList"></div>
+  </div>
+
+  <div class="card" id="receiptsCard">
+    <div class="received-toolbar">
+      <div><h2>✅ Verified deliveries</h2><p class="muted" style="margin:0">Receiver-verified SHA-256 • completed deliveries only, never live download activity</p></div>
+      <button id="exportReceiptsBtn" type="button" class="btn ghost sm" disabled>Export JSON</button>
+    </div>
+    <p class="muted" style="margin:8px 0">Export creates a local JSON file on this device; it does not upload anything.</p>
+    <div id="receiptList" class="receipt-list" aria-live="polite"></div>
+  </div>
+
+  <div class="card">
+    <h2>📤 Send files to this laptop</h2>
+    <p class="muted" style="margin:-6px 0 8px">Unlimited files at once • first finished first</p>
+    <div class="recipient-batch">
+      <div class="received-toolbar">
+        <div><b>Share with</b><p class="muted" style="margin:3px 0 0">Choose recipients for new files, or override each file below</p></div>
+        <button id="applyBatchRecipients" type="button" class="btn ghost sm">Apply to all files</button>
+      </div>
+      <div id="batchRecipientSummary" class="recipient-summary">All paired devices</div>
+      <div id="batchRecipientOptions" class="recipient-options"></div>
+    </div>
+    <div id="quotaInfo" class="quota-info"></div>
+    <div id="uploadSummary" class="upload-summary"></div>
+    <div id="dropZone" class="drop">
+      <div style="font-size:34px">📁</div>
+      <div><b>Tap to choose files</b><br><span class="muted">or drag &amp; drop here</span></div>
+      <input id="fileInput" type="file" multiple hidden>
+    </div>
+    <div id="uploadList"></div>
+    <div id="downloadList"></div>
+  </div>
+
+  <div class="card">
+    <div class="file-tabs" role="tablist" aria-label="File categories">
+      <button id="sharedTab" class="tab active" role="tab" aria-selected="true">📁 Shared <span id="fileCount" class="muted"></span></button>
+      <button id="sentTab" class="tab" role="tab" aria-selected="false">📤 Sent <span id="sentCount" class="muted"></span></button>
+      <button id="receivedTab" class="tab" role="tab" aria-selected="false">📥 Received <span id="receivedCount" class="muted"></span></button>
+    </div>
+    <div id="sharedPanel" role="tabpanel"><p class="muted" style="margin:0 0 8px">💾 Save asks permission and writes directly • ⬇️ Download keeps the browser download option<br>🗑️ Delete removes only from this device; other paired devices keep access.</p><div id="fileList"></div></div>
+    <div id="sentPanel" role="tabpanel" hidden>
+      <div class="received-toolbar">
+        <div><h2>Sent files</h2><p class="muted" style="margin:0">Your uploads • automatic categories</p></div>
+        <div class="category-toolbar-actions">
+          <button id="sentManageCategoriesBtn" type="button" class="btn ghost sm">Manage</button>
+          <button id="sentNewCategoryBtn" type="button" class="btn ghost sm">＋ New category</button>
+        </div>
+      </div>
+      <div class="received-tools"><input id="sentSearch" class="received-search" type="search" placeholder="Search sent files" aria-label="Search sent files"></div>
+      <div id="sentCategoryFilters" class="category-filters" aria-label="Sent file categories"></div>
+      <div id="sentNewCategoryForm" class="category-form" hidden>
+        <input id="sentNewCategoryName" type="text" maxlength="30" placeholder="Category name" aria-label="New sent category name">
+        <button id="sentCreateCategoryBtn" type="button" class="btn sm primary">Create</button>
+        <button id="sentCancelCategoryBtn" type="button" class="btn sm ghost">Cancel</button>
+      </div>
+      <div id="sentCategoryManager" class="category-manager" hidden>
+        <div class="category-manager-head"><b>Custom categories</b><button id="sentCloseCategoryManagerBtn" type="button" class="btn sm ghost">Close</button></div>
+        <div id="sentCategoryManagerList"></div>
+      </div>
+      <div id="sentCategoryEditor" class="category-editor" hidden>
+        <div class="category-file-label">Move <b id="sentCategoryFileName"></b> to</div>
+        <select id="sentCategorySelect" aria-label="Sent file category"></select>
+        <button id="sentApplyCategoryBtn" type="button" class="btn sm primary">Apply</button>
+        <button id="sentCloseCategoryBtn" type="button" class="btn sm ghost">Close</button>
+      </div>
+      <div id="sentList"></div>
+    </div>
+    <div id="receivedPanel" role="tabpanel" hidden>
+      <div class="received-toolbar">
+        <div><h2>Received files</h2><p class="muted" style="margin:0">From other devices + your downloads • automatic categories</p></div>
+        <div class="category-toolbar-actions">
+          <button id="manageCategoriesBtn" type="button" class="btn ghost sm">Manage</button>
+          <button id="newCategoryBtn" type="button" class="btn ghost sm">＋ New category</button>
+        </div>
+      </div>
+      <div class="received-tools"><input id="receivedSearch" class="received-search" type="search" placeholder="Search received files" aria-label="Search received files"></div>
+      <div id="categoryFilters" class="category-filters" aria-label="Received file categories"></div>
+      <div id="newCategoryForm" class="category-form" hidden>
+        <input id="newCategoryName" type="text" maxlength="30" placeholder="Category name" aria-label="New category name">
+        <button id="createCategoryBtn" type="button" class="btn sm primary">Create</button>
+        <button id="cancelCategoryBtn" type="button" class="btn sm ghost">Cancel</button>
+      </div>
+      <div id="categoryManager" class="category-manager" hidden>
+        <div class="category-manager-head"><b>Custom categories</b><button id="closeCategoryManagerBtn" type="button" class="btn sm ghost">Close</button></div>
+        <div id="categoryManagerList"></div>
+      </div>
+      <div id="categoryEditor" class="category-editor" hidden>
+        <div class="category-file-label">Move <b id="categoryFileName"></b> to</div>
+        <select id="categorySelect" aria-label="File category"></select>
+        <button id="applyCategoryBtn" type="button" class="btn sm primary">Apply</button>
+        <button id="closeCategoryBtn" type="button" class="btn sm ghost">Close</button>
+      </div>
+      <div id="receivedList"></div>
+    </div>
+  </div>
+</section>
+
+<div id="toasts"></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   OneClick client — 100% offline, no external resources.
+   ===================================================================== */
+const $ = s => document.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+let token    = localStorage.getItem("oc_token")  || "";
+let deviceId = localStorage.getItem("oc_device") || "";
+let myName   = localStorage.getItem("oc_name")   || "";
+const kind   = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) ? "phone" : "computer";
+let hbTimer = null, hostTimer = null, hbInFlight = false;
+let pairedDevices = [];             // recipient choices, including offline paired devices
+let batchRecipients = null;         // null = all paired; array = explicit recipient IDs
+let batchRecipientsExplicit = false; // omit default recipients when resuming an upload
+
+/* ---------- incremental SHA-256 (works on plain HTTP LAN, no subtle) -- */
+const K = new Uint32Array([
+  0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+  0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+  0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+  0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+  0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+  0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+  0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+  0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2]);
+function Sha256(){
+  this.h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  this.buf=new Uint8Array(64); this.w=new Uint32Array(64); this.bufLen=0; this.total=0;
+}
+Sha256.prototype._block=function(b,off){
+  const w=this.w;
+  for(let i=0;i<16;i++) w[i]=(b[off+i*4]<<24)|(b[off+i*4+1]<<16)|(b[off+i*4+2]<<8)|b[off+i*4+3];
+  for(let i=16;i<64;i++){
+    const x=w[i-15],y=w[i-2];
+    const s0=((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3);
+    const s1=((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10);
+    w[i]=(w[i-16]+s0+w[i-7]+s1)|0;
+  }
+  let a=this.h[0],b1=this.h[1],c=this.h[2],d=this.h[3],e=this.h[4],f=this.h[5],g=this.h[6],h=this.h[7];
+  for(let i=0;i<64;i++){
+    const S1=((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7));
+    const ch=(e&f)^(~e&g);
+    const t1=(h+S1+ch+K[i]+w[i])|0;
+    const S0=((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10));
+    const maj=(a&b1)^(a&c)^(b1&c);
+    const t2=(S0+maj)|0;
+    h=g;g=f;f=e;e=(d+t1)|0;d=c;c=b1;b1=a;a=(t1+t2)|0;
+  }
+  this.h=[(this.h[0]+a)|0,(this.h[1]+b1)|0,(this.h[2]+c)|0,(this.h[3]+d)|0,
+          (this.h[4]+e)|0,(this.h[5]+f)|0,(this.h[6]+g)|0,(this.h[7]+h)|0];
+};
+Sha256.prototype.update=function(bytes){
+  this.total+=bytes.length;
+  let off=0;
+  if(this.bufLen){
+    const take=Math.min(64-this.bufLen,bytes.length);
+    this.buf.set(bytes.subarray(0,take),this.bufLen);
+    this.bufLen+=take; off+=take;
+    if(this.bufLen===64){this._block(this.buf,0);this.bufLen=0;}
+  }
+  while(off+64<=bytes.length){this._block(bytes,off);off+=64;}
+  if(off<bytes.length){this.buf.set(bytes.subarray(off),0);this.bufLen=bytes.length-off;}
+};
+Sha256.prototype.digestHex=function(){
+  const bitHi=Math.floor(this.total/0x20000000), bitLo=(this.total<<3)>>>0;
+  const tail=new Uint8Array(this.bufLen+1+8<=64?64:128);
+  tail.set(this.buf.subarray(0,this.bufLen),0);
+  tail[this.bufLen]=0x80;
+  const p=tail.length-8;
+  tail[p]=(bitHi>>>24)&0xff;tail[p+1]=(bitHi>>>16)&0xff;tail[p+2]=(bitHi>>>8)&0xff;tail[p+3]=bitHi&0xff;
+  tail[p+4]=(bitLo>>>24)&0xff;tail[p+5]=(bitLo>>>16)&0xff;tail[p+6]=(bitLo>>>8)&0xff;tail[p+7]=bitLo&0xff;
+  for(let i=0;i<tail.length;i+=64) this._block(tail,i);
+  return this.h.map(x=>(x>>>0).toString(16).padStart(8,"0")).join("");
+};
+
+/* ---------- helpers ---------------------------------------------------- */
+function defaultName(){
+  const ua=navigator.userAgent; let base="Device";
+  if(/Android/i.test(ua)) base="Android Phone";
+  else if(/iPhone/i.test(ua)) base="iPhone";
+  else if(/Windows/i.test(ua)) base="Windows PC";
+  else if(/Mac/i.test(ua)) base="Mac";
+  else if(/Linux/i.test(ua)) base="Linux PC";
+  return base+"-"+Math.random().toString(36).slice(2,6).toUpperCase();
+}
+function fmtSize(n){
+  if(n<1024) return n+" B";
+  if(n<1048576) return (n/1024).toFixed(1)+" KB";
+  if(n<1073741824) return (n/1048576).toFixed(1)+" MB";
+  return (n/1073741824).toFixed(2)+" GB";
+}
+function fileIcon(name){
+  const e=(name.split(".").pop()||"").toLowerCase();
+  if(["jpg","jpeg","png","gif","webp","bmp","heic","svg"].includes(e)) return "🖼️";
+  if(["mp4","mov","mkv","avi","webm"].includes(e)) return "🎬";
+  if(["mp3","wav","m4a","ogg","flac"].includes(e)) return "🎵";
+  if(e==="pdf") return "📕";
+  if(["zip","rar","7z","tar"].includes(e)) return "📦";
+  if(["doc","docx","txt","md"].includes(e)) return "📄";
+  if(["xls","xlsx","csv"].includes(e)) return "📊";
+  if(["ppt","pptx"].includes(e)) return "📽️";
+  return "📄";
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function toast(msg){
+  const t=document.createElement("div"); t.className="toast"; t.textContent=msg;
+  $("#toasts").appendChild(t);
+  setTimeout(()=>{t.style.opacity="0";t.style.transition=".3s";setTimeout(()=>t.remove(),320);},3200);
+}
+async function api(path,opts={}){
+  const res=await fetch(path,{
+    ...opts,
+    headers:{"Content-Type":"application/json",
+      ...(token?{Authorization:"Bearer "+token}:{}),
+      ...(opts.headers||{})}
+  });
+  let data=null; try{data=await res.json();}catch(e){}
+  if(!res.ok) throw new Error((data&&data.error)||("HTTP "+res.status));
+  return data;
+}
+
+/* ---------- pairing ---------------------------------------------------- */
+function showPairErr(msg){const e=$("#pairErr");e.textContent=msg;e.hidden=false;}
+function completePair(r,name){
+  token=r.token; deviceId=r.device_id; myName=name;
+  localStorage.setItem("oc_token",token);
+  localStorage.setItem("oc_device",deviceId);
+  localStorage.setItem("oc_name",name);
+  pairedDevices=[];batchRecipients=null;batchRecipientsExplicit=false;
+  enterMain(r.server);
+  toast("✅ Paired with "+(r.server||"OneClick"));
+}
+async function pair(){
+  const pin=$("#pinInput").value.trim();
+  const name=$("#devName").value.trim()||defaultName();
+  if(!/^\d{6}$/.test(pin)) return showPairErr("Enter the 6-digit PIN shown on the laptop.");
+  $("#pairErr").hidden=true;
+  $("#pairBtn").disabled=true;
+  try{
+    const r=await api("/api/pair",{method:"POST",body:JSON.stringify({pin,name,kind})});
+    completePair(r,name);
+  }catch(e){ showPairErr(e.message); }
+  finally{ $("#pairBtn").disabled=false; }
+}
+async function pairWithQr(ticket){
+  const name=$("#devName").value.trim()||defaultName();
+  $("#pairErr").hidden=true;
+  try{
+    const r=await api("/api/pair/qr",{method:"POST",body:JSON.stringify({ticket,name,kind})});
+    completePair(r,name);
+    // Remove the one-time ticket from the address bar immediately.
+    history.replaceState({},"",location.pathname);
+  }catch(e){
+    showPairErr(e.message+" Scan the latest QR code on the laptop.");
+  }
+}
+function logout(){
+  if(token) fetch("/api/heartbeat",{method:"POST",keepalive:true,
+    headers:{Authorization:"Bearer "+token,"Content-Type":"application/json"},
+    body:JSON.stringify({name:myName,kind,transfers:[]})}).catch(()=>{});
+  token="";deviceId="";pairedDevices=[];batchRecipients=null;batchRecipientsExplicit=false;
+  localStorage.removeItem("oc_token");localStorage.removeItem("oc_device");
+  clearInterval(hbTimer);
+  $("#mainScreen").hidden=true;$("#pairScreen").hidden=false;
+}
+
+/* ---------- main screen ------------------------------------------------ */
+function enterMain(server){
+  loadReceivedCategoryState();
+  renderReceipts();
+  $("#pairScreen").hidden=true;$("#mainScreen").hidden=false;
+  $("#srvName").textContent=server?("• "+server):"";
+  heartbeat();
+  refreshHostPanel();
+  hbTimer=setInterval(heartbeat,2000);
+}
+function updateQrElements(r){
+  const configs=[
+    ["#pairQr","#pairQrTimer","#pairQrFallback"],
+    ["#hostQr","#hostQrTimer","#hostQrFallback"]
+  ];
+  configs.forEach(([imgSel,timerSel,fallbackSel])=>{
+    const img=$(imgSel), timer=$(timerSel), fallback=$(fallbackSel);
+    if(r.qr){
+      img.hidden=false; fallback.hidden=true;
+      const generation=String(r.qr_id||0);
+      if(img.dataset.generation!==generation){
+        img.src="/api/qr?v="+encodeURIComponent(generation)+"&t="+Date.now();
+        img.dataset.generation=generation;
+      }
+      timer.textContent="• new code in "+(r.qr_expires_in||0)+"s";
+    }else{
+      img.hidden=true; timer.textContent=""; fallback.hidden=false;
+    }
+  });
+}
+async function refreshHostPanel(){
+  try{
+    const r=await fetch("/api/status").then(x=>x.json());
+    const isLaptop=!!r.pin;  // only the laptop (loopback) receives PIN/QR details
+    $("#hostPanel").hidden=!isLaptop;
+    $("#pairHost").hidden=!isLaptop;
+    if(isLaptop){
+      $("#hostPin").textContent=r.pin;
+      $("#pairPin").textContent=r.pin;
+      $("#pinTimer").textContent="• rotates in "+(r.pin_expires_in||0)+"s";
+      updateQrElements(r);
+      const port=location.port||"8080";
+      const ips=(r.ips&&r.ips.length)?r.ips:["127.0.0.1"];
+      const urls=ips.map(ip=>esc("http://"+ip+":"+port)).join("<br>");
+      $("#hostUrls").innerHTML=urls;
+      $("#pairUrls").innerHTML=urls;
+    }
+  }catch(e){ /* phone on hotspot: no PIN/QR details, panels stay hidden */ }
+}
+function setConn(ok){
+  const p=$("#connPill");
+  p.classList.toggle("off",!ok);
+  $("#connTxt").textContent=ok?"Connected":"Reconnecting…";
+}
+async function heartbeat(){
+  if(hbInFlight)return;
+  hbInFlight=true;
+  try{
+    const r=await api("/api/heartbeat",{method:"POST",body:JSON.stringify({name:myName,kind,transfers:currentTransferStatus()})});
+    pairedDevices=Array.isArray(r.paired_devices)?r.paired_devices:(r.devices||[]);
+    renderDevices(r.devices||[]);
+    refreshRecipientPickers();
+    renderLiveTransfers(r.transfers||[]);
+    renderFiles(r.files||[],r.received||[]);
+    renderReceipts(r.receipts||[]);
+    renderQuota(r.quota);
+    setConn(true);
+  }catch(e){
+    setConn(false);
+    if(/unauthorized/i.test(e.message)) logout();
+  }finally{hbInFlight=false;}
+}
+function renderQuota(q){
+  if(!q) return;
+  const percent=Math.min(100,Math.max(0,(q.used/q.limit)*100));
+  $("#quotaInfo").innerHTML=
+    `Sharing quota (last 2 days): <b>${fmtSize(q.used)}</b> / ${fmtSize(q.limit)} used`+
+    `<div class="bar quota-bar"><i style="width:${percent.toFixed(1)}%"></i></div>`;
+}
+function renderDevices(list){
+  const el=$("#deviceList");
+  if(!list.length){el.innerHTML='<div class="empty">No other devices yet — connect a phone to the hotspot.</div>';return;}
+  el.innerHTML=list.map(d=>{
+    const isMe=d.id&&d.id===deviceId;
+    const icon=d.kind==="phone"?"📱":d.kind==="computer"?"💻":"📡";
+    const badge=isMe?'<span class="badge you">You</span>'
+      :d.paired?'<span class="badge paired">Paired</span>'
+      :'<span class="badge unpaired">Not paired</span>';
+    const mac=d.mac?(" • "+esc(d.mac)):"";
+    return `<div class="dev-row">
+      <div class="avatar ${d.paired?"":"dim"}">${icon}</div>
+      <div class="grow">
+        <div class="name">${esc(d.name)}</div>
+        <div class="sub">${esc(d.ip||"")}${mac}</div>
+      </div>${badge}</div>`;
+  }).join("");
+}
+function transferStatusEntry(task,direction){
+  const state=task.row.state;
+  if(!["queued","uploading","paused","finishing","failed"].includes(state.status))return null;
+  if(state.status==="failed"&&Date.now()-(state.failedAt||0)>10000)return null;
+  const entry={direction,status:state.status,name:task.file.name,size:task.file.size,
+    offset:state.offset||0,speed:state.speed||0,file_id:task.fileId||""};
+  if(task.recipientsExplicit)entry.recipients=task.recipients;
+  return entry;
+}
+function currentTransferStatus(){
+  const result=[];
+  // Every concurrent upload is reported, not just the first one. Queued files
+  // remain visible so the receiver can see the completion-ordered batch as well.
+  [...activeUploads,...uploadQueue].forEach(task=>{
+    const entry=transferStatusEntry(task,"upload");if(entry)result.push(entry);
+  });
+  downloadTasks.forEach(task=>{const entry=transferStatusEntry(task,"download");if(entry)result.push(entry);});
+  return result;
+}
+function renderLiveTransfers(list){
+  // A receiver's download is private to that receiver. Keep your own activity
+  // and other devices' uploads visible, but do not show B's download to A.
+  const visible=(Array.isArray(list)?list:[]).filter(t=>t.device_id===deviceId||t.direction==="upload");
+  const el=$("#liveTransferList");
+  $("#liveCount").textContent=visible.length?("("+visible.length+")"):"";
+  if(!visible.length){el.innerHTML='<div class="empty">No active transfers. Live sharing status will appear here.</div>';return;}
+  el.innerHTML=visible.map(t=>{
+    const upload=t.direction==="upload",size=Number(t.size)||0,offset=Math.max(0,Math.min(size,Number(t.offset)||0));
+    const speed=Number(t.speed)||0,pct=size?Math.min(100,Math.floor(offset/size*100)):100;
+    const offline=t.device_online===false||t.status==="disconnected";
+    const own=t.device_id===deviceId,deviceName=t.device_name||"Paired device";
+    const labels={queued:"Queued",uploading:upload?"Uploading":"Downloading",paused:"Paused",finishing:"Finishing",failed:"Failed",disconnected:"Disconnected"};
+    const label=labels[t.status]||t.status;
+    const verb=upload?"uploading":"downloading";
+    const activity=offline?(own?"You are disconnected":`${deviceName} disconnected`):
+      (own?`You are ${verb}`:`${deviceName} is ${verb}`);
+    const suffix=offline?"":(["paused","failed","finishing","queued"].includes(t.status)?` • ${label}`:"");
+    const detail=offline?"Waiting for the device to reconnect":t.status==="failed"?"Transfer failed — check the connection and retry":
+      `${pct}% • ${fmtSize(offset)} / ${fmtSize(size)}`+(speed>0?` • ${formatSpeed(speed)} • ~${formatDuration((size-offset)/speed)} left`:"");
+    return `<div class="file-row live-row">
+      <div class="avatar dim">${offline||t.status==="failed"?"⚠️":(upload?"📤":"📥")}</div>
+      <div class="grow"><div class="name">${esc(t.name)}</div>
+        <div class="file-direction">${esc(activity)}${esc(suffix)}</div>
+        <div class="sub">${esc(detail)}</div><div class="bar"><i style="width:${pct}%"></i></div>
+      </div>${own&&!upload&&!offline&&t.status!=="failed"?`<button class="btn sm" data-live-save="${esc(t.name)}" data-live-size="${size}">Save</button>`:""}</div>`;
+  }).join("");
+  el.querySelectorAll("[data-live-save]").forEach(b=>b.onclick=()=>{
+    const file=sharedFiles.find(item=>item.name===b.dataset.liveSave&&
+      Number(item.size)===(Number(b.dataset.liveSize)||0));
+    downloadFile(file||{name:b.dataset.liveSave,size:Number(b.dataset.liveSize)||0},true);
+  });
+}
+const downloadTasks=new Set();
+function addDownloadRow(file){
+  const row=document.createElement("div");row.className="up-row download-row";
+  row.innerHTML=`<div class="name">⬇️ ${esc(file.name)}</div>
+    <div class="sub"><span class="pct">Starting</span> • ${fmtSize(file.size)}</div>
+    <div class="upload-stats">Preparing download…</div><div class="bar"><i></i></div>
+    <div class="transfer-actions"><button type="button" class="btn ghost pause-btn">Pause</button>
+    <button type="button" class="btn ghost cancel-btn">Cancel</button></div>`;
+  $("#downloadList").appendChild(row);
+  const bar=row.querySelector(".bar>i"),pct=row.querySelector(".pct"),stats=row.querySelector(".upload-stats");
+  const pauseBtn=row.querySelector(".pause-btn"),cancelBtn=row.querySelector(".cancel-btn");
+  const state={offset:0,sessionOffset:0,remaining:file.size,speed:0,status:"uploading",startedAt:performance.now(),lastAt:performance.now(),lastOffset:0,failedAt:0};
+  return{
+    row,state,
+    bindControls(onPause,onCancel){pauseBtn.onclick=onPause;cancelBtn.onclick=onCancel;},
+    progress(offset){
+      if(state.status==="paused")return;
+      const now=performance.now(),elapsed=(now-state.lastAt)/1000,delta=offset-state.lastOffset;
+      if(elapsed>=.2&&delta>=0){const instant=delta/elapsed;state.speed=state.speed?state.speed*.65+instant*.35:instant;state.lastAt=now;state.lastOffset=offset;}
+      state.offset=offset;state.remaining=Math.max(0,file.size-offset);
+      const average=(now-state.startedAt)>0?(offset-state.sessionOffset)/((now-state.startedAt)/1000):0;
+      const speed=state.speed||average;if(speed>0)state.speed=speed;
+      bar.style.width=(file.size?offset/file.size*100:100)+"%";pct.textContent=(file.size?Math.floor(offset/file.size*100):100)+"%";
+      stats.textContent=speed>0?`${formatSpeed(speed)} • ~${formatDuration(state.remaining/speed)} left`:"Downloading…";
+    },
+    pause(){state.status="paused";state.speed=0;row.classList.add("paused");pct.textContent="Paused";stats.textContent="Paused — resume from saved offset";pauseBtn.textContent="Resume";},
+    resume(){const now=performance.now();state.status="uploading";state.startedAt=now;state.lastAt=now;state.lastOffset=state.offset;state.sessionOffset=state.offset;state.speed=0;row.classList.remove("paused");pauseBtn.textContent="Pause";stats.textContent="Resuming…";},
+    done(saved){state.status="done";pauseBtn.disabled=true;cancelBtn.disabled=true;bar.style.width="100%";pct.textContent="Done ✓";stats.textContent=`✅ ${saved}`;setTimeout(()=>row.remove(),5000);},
+    fail(message){state.status="failed";state.failedAt=Date.now();pauseBtn.disabled=true;cancelBtn.disabled=false;pct.textContent="Failed";stats.textContent=message;bar.style.background="var(--bad)";},
+    cancel(){state.status="cancelled";row.remove();}
+  };
+}
+async function prepareDownloadSink(task){
+  // Manual Download uses the browser Blob fallback. Save/Receive explicitly
+  // requests the browser's save permission and writes ranges directly to disk.
+  if(!task.autoSave)return;
+  if(typeof window.showSaveFilePicker!=="function")
+    throw new Error("Direct saving is not supported by this browser. Use Download or a native app.");
+  try{
+    task.handle=await window.showSaveFilePicker({suggestedName:task.file.name});
+    if(task.cancelled)return;
+    task.writer=await task.handle.createWritable();
+  }catch(e){
+    if(e.name==="AbortError"){task.cancelled=true;task.row.cancel();downloadTasks.delete(task);heartbeat();return;}
+    task.writer=null;task.handle=null;
+    throw new Error("Save permission was not granted. Use Download instead.");
+  }
+}
+async function completeDownload(task){
+  throwIfTransferStopped(task);
+  const savedToDisk=!!task.writer;
+  if(task.writer){
+    await task.writer.close();task.writer=null;
+  }else{
+    const blob=new Blob(task.chunks,{type:"application/octet-stream"});task.chunks=[];
+    const url=URL.createObjectURL(blob),a=document.createElement("a");
+    a.href=url;a.download=task.file.name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }
+  const digest=task.hash?task.hash.digestHex():"";
+  let result=null,receiptError=null;
+  try{
+    result=await api("/api/download/complete",{method:"POST",body:JSON.stringify({
+      name:task.file.name,size:task.file.size,sha256:digest,
+      transfer_id:task.file.transfer_id||"",method:task.autoSave?"direct":"browser",
+    })});
+  }catch(e){
+    // The bytes are already saved. Do not claim a verified delivery when the
+    // server could not verify the receiver-computed checksum.
+    receiptError=e.message;
+  }
+  if(result&&Array.isArray(result.receipts))renderReceipts(result.receipts);
+  task.row.done(savedToDisk?"Saved":"Download ready");downloadTasks.delete(task);
+  if(receiptError)toast("⚠️ "+task.file.name+" saved, but receipt not verified: "+receiptError);
+  else if(result&&result.receipt)toast("✅ "+task.file.name+" delivered and SHA-256 verified");
+  else toast("✅ "+task.file.name+" downloaded");
+  heartbeat();
+}
+async function performDownload(task){
+  if(task.offset>=task.file.size)return;
+  const start=task.offset,end=Math.min(start+CHUNK,task.file.size)-1;
+  const controller=new AbortController();task.controller=controller;
+  try{
+    const res=await fetch("/api/download?name="+encodeURIComponent(task.file.name),{
+      headers:{Authorization:"Bearer "+token,Range:`bytes=${start}-${end}`},signal:controller.signal,
+    });
+    if(!res.ok){let message="Download failed";try{message=(await res.json()).error||message;}catch(e){}throw new Error(message);}
+    const buffer=await res.arrayBuffer(),expected=end-start+1;
+    throwIfTransferStopped(task);
+    if(buffer.byteLength!==expected)throw new Error("The shared file changed during download");
+    const bytes=new Uint8Array(buffer);
+    if(task.writer){await task.writer.seek(start);await task.writer.write(bytes);}
+    else task.chunks.push(buffer);
+    // Hash exactly the bytes committed to this download, in range order.
+    if(!task.hash)task.hash=new Sha256();
+    task.hash.update(bytes);
+    task.offset=end+1;task.row.progress(task.offset);
+  }finally{if(task.controller===controller)task.controller=null;}
+}
+async function runDownload(task){
+  await prepareDownloadSink(task);
+  if(task.cancelled)return;
+  while(!task.cancelled){
+    if(task.paused){task.row.pause();await sleep(150);continue;}
+    try{
+      await performDownload(task);
+      if(task.offset>=task.file.size){await completeDownload(task);return;}
+    }catch(e){
+      if(task.cancelled)return;
+      if(e.name==="AbortError"&&!task.paused) task.paused=true;
+      if(task.paused||e.name==="AbortError"){task.row.pause();continue;}
+      task.row.fail(e.message);downloadTasks.delete(task);toast("❌ "+task.file.name+": "+e.message);return;
+    }
+  }
+}
+function toggleDownloadPause(task){
+  if(task.cancelled||task.row.state.status==="done")return;
+  if(!task.paused){task.paused=true;task.row.pause();if(task.controller)task.controller.abort();}
+  else{task.paused=false;task.row.resume();}
+  heartbeat();
+}
+function cancelDownload(task){
+  if(task.cancelled)return;
+  task.cancelled=true;task.paused=false;if(task.controller)task.controller.abort();
+  task.chunks=[];
+  if(task.writer){try{const result=task.writer.abort();if(result&&result.catch)result.catch(()=>{});}catch(e){}task.writer=null;}
+  task.row.cancel();downloadTasks.delete(task);toast(task.autoSave?"Download canceled; a partial save may remain":"Download canceled");heartbeat();
+}
+function downloadFile(file,autoSave=false){
+  if(typeof file==="string")file=sharedFiles.find(item=>item.name===file);
+  if(!file){toast("Shared file not found");return;}
+  if(autoSave&&typeof window.showSaveFilePicker!=="function"){
+    toast("This browser cannot request direct saving. Use Download or a native app.");return;
+  }
+  if([...downloadTasks].some(task=>task.file.name===file.name)){toast("That file is already downloading");return;}
+  const row=addDownloadRow(file);
+  const task={file,row,autoSave:!!autoSave,offset:0,chunks:[],hash:new Sha256(),
+    paused:false,cancelled:false,controller:null,writer:null,handle:null};
+  downloadTasks.add(task);row.bindControls(()=>toggleDownloadPause(task),()=>cancelDownload(task));
+  runDownload(task).catch(e=>{if(!task.cancelled){task.row.fail(e.message);downloadTasks.delete(task);toast("❌ "+e.message);heartbeat();}});
+  heartbeat();
+}
+
+let receivedEvents=[],sentEvents=[],sharedFiles=[],deliveryReceipts=[];
+
+/* Received categories are deliberately local to this browser/device. The
+ * server still owns files and transfer history; these preferences only affect
+ * how this device organizes the Received list. */
+const RECEIVED_CATEGORY_DEFS=[
+  {id:"images",name:"Images",icon:"🖼️",extensions:["jpg","jpeg","png","gif","webp","bmp","heic","heif","svg","avif"]},
+  {id:"videos",name:"Videos",icon:"🎬",extensions:["mp4","mov","mkv","avi","webm","m4v","mpeg","mpg"]},
+  {id:"audio",name:"Audio",icon:"🎵",extensions:["mp3","wav","m4a","ogg","flac","aac","wma"]},
+  {id:"documents",name:"Documents",icon:"📄",extensions:["pdf","doc","docx","txt","md","rtf","odt"]},
+  {id:"spreadsheets",name:"Spreadsheets",icon:"📊",extensions:["xls","xlsx","csv","ods"]},
+  {id:"presentations",name:"Presentations",icon:"📽️",extensions:["ppt","pptx","odp"]},
+  {id:"archives",name:"Archives",icon:"📦",extensions:["zip","rar","7z","tar","gz","bz2","xz"]},
+  {id:"other",name:"Other files",icon:"📄",extensions:[]},
+];
+let receivedCategoryState={custom:[],assignments:Object.create(null)};
+let receivedFilter="all",sentFilter="all",editingReceivedIndex=null,editingSentIndex=null;
+
+function receivedCategoryKey(event){
+  // Upload and download history rows for the same file share one category.
+  return [event.name||"",event.size||0].join("|");
+}
+function receivedCategoryOwner(){
+  try{
+    let id=localStorage.getItem("oc_category_browser_id");
+    if(!id){
+      id="browser-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+      localStorage.setItem("oc_category_browser_id",id);
+    }
+    return id;
+  }catch(e){return deviceId||"guest";}
+}
+function receivedCategoryStorageKey(){return "oc_received_categories_v1:"+receivedCategoryOwner();}
+function receivedCategoryById(id){
+  return RECEIVED_CATEGORY_DEFS.find(c=>c.id===id)||receivedCategoryState.custom.find(c=>c.id===id)||null;
+}
+function automaticReceivedCategory(name){
+  const parts=String(name||"").split(".");
+  const extension=parts.length>1?parts.pop().toLowerCase():"";
+  return RECEIVED_CATEGORY_DEFS.find(c=>c.extensions.includes(extension))||RECEIVED_CATEGORY_DEFS[RECEIVED_CATEGORY_DEFS.length-1];
+}
+function receivedCategoryFor(event){
+  const assigned=receivedCategoryState.assignments[receivedCategoryKey(event)];
+  return receivedCategoryById(assigned)||automaticReceivedCategory(event.name);
+}
+function allReceivedCategories(){return [...RECEIVED_CATEGORY_DEFS,...receivedCategoryState.custom];}
+function loadReceivedCategoryState(){
+  const next={custom:[],assignments:Object.create(null)};
+  try{
+    const saved=JSON.parse(localStorage.getItem(receivedCategoryStorageKey())||"{}");
+    if(Array.isArray(saved.custom)){
+      const ids=new Set();
+      saved.custom.slice(0,50).forEach(item=>{
+        if(!item||typeof item!=="object")return;
+        const id=String(item.id||"").replace(/[^a-zA-Z0-9_-]/g,"").slice(0,64);
+        const name=String(item.name||"").trim().slice(0,30);
+        if(!id||!name||ids.has(id)||RECEIVED_CATEGORY_DEFS.some(c=>c.id===id))return;
+        ids.add(id);next.custom.push({id,name,icon:"📂",custom:true});
+      });
+    }
+    if(saved.assignments&&typeof saved.assignments==="object"&&!Array.isArray(saved.assignments)){
+      Object.keys(saved.assignments).slice(0,1000).forEach(key=>{
+        const value=saved.assignments[key];
+        if(typeof value==="string"&&value.length<=64)next.assignments[key]=value;
+      });
+    }
+  }catch(e){ /* A malformed local preference should not break file sharing. */ }
+  receivedCategoryState=next;
+  if(receivedFilter!=="all"&&!receivedCategoryById(receivedFilter))receivedFilter="all";
+  if(sentFilter!=="all"&&!receivedCategoryById(sentFilter))sentFilter="all";
+}
+function saveReceivedCategoryState(){
+  try{localStorage.setItem(receivedCategoryStorageKey(),JSON.stringify(receivedCategoryState));}
+  catch(e){toast("Could not save category preferences in this browser");}
+}
+function categoryViewIds(view){
+  return view==="sent"?{
+    filters:"#sentCategoryFilters",search:"#sentSearch",list:"#sentList",count:"#sentCount",
+    editor:"#sentCategoryEditor",fileName:"#sentCategoryFileName",select:"#sentCategorySelect",
+    newForm:"#sentNewCategoryForm",newInput:"#sentNewCategoryName",
+    manager:"#sentCategoryManager",managerList:"#sentCategoryManagerList",
+  }:{
+    filters:"#categoryFilters",search:"#receivedSearch",list:"#receivedList",count:"#receivedCount",
+    editor:"#categoryEditor",fileName:"#categoryFileName",select:"#categorySelect",
+    newForm:"#newCategoryForm",newInput:"#newCategoryName",
+    manager:"#categoryManager",managerList:"#categoryManagerList",
+  };
+}
+function categoryViewEvents(view){return view==="sent"?sentEvents:receivedEvents;}
+function categoryViewFilter(view){return view==="sent"?sentFilter:receivedFilter;}
+function setCategoryViewFilter(view,value){if(view==="sent")sentFilter=value;else receivedFilter=value;}
+function categoryViewEditing(view){return view==="sent"?editingSentIndex:editingReceivedIndex;}
+function setCategoryViewEditing(view,value){if(view==="sent")editingSentIndex=value;else editingReceivedIndex=value;}
+function renderCategoryView(view){if(view==="sent")renderSent();else renderReceived();}
+
+function renderCategoryFilters(view){
+  const ids=categoryViewIds(view),el=$(ids.filters);if(!el)return;
+  const events=categoryViewEvents(view),filter=categoryViewFilter(view),counts=Object.create(null);
+  events.forEach(event=>{const id=receivedCategoryFor(event).id;counts[id]=(counts[id]||0)+1;});
+  const items=[{id:"all",name:"All",icon:view==="sent"?"📤":"📥",count:events.length},
+    ...allReceivedCategories().map(c=>({...c,count:counts[c.id]||0}))];
+  el.innerHTML=items.map(c=>`<button type="button" class="category-chip ${filter===c.id?"active":""}" data-category-filter="${esc(c.id)}" aria-pressed="${filter===c.id}">${c.icon||"📂"} ${esc(c.name)} <span>${c.count}</span></button>`).join("");
+  el.querySelectorAll("[data-category-filter]").forEach(button=>button.onclick=()=>{
+    setCategoryViewFilter(view,button.dataset.categoryFilter);renderCategoryView(view);
+  });
+}
+function openCategoryEditor(view,index){
+  const events=categoryViewEvents(view),event=events[index];if(!event)return;
+  const ids=categoryViewIds(view);setCategoryViewEditing(view,index);
+  $(ids.fileName).textContent=event.name;
+  const automatic=automaticReceivedCategory(event.name),current=receivedCategoryFor(event),select=$(ids.select);
+  select.innerHTML=`<option value="auto">Automatic — ${esc(automatic.name)}</option>`+allReceivedCategories().map(c=>`<option value="${esc(c.id)}">${c.icon||"📂"} ${esc(c.name)}</option>`).join("");
+  select.value=current.id===automatic.id?"auto":current.id;
+  $(ids.editor).hidden=false;
+}
+function closeCategoryEditor(view){
+  const ids=categoryViewIds(view);$(ids.editor).hidden=true;setCategoryViewEditing(view,null);
+}
+function applyCategory(view){
+  const index=categoryViewEditing(view);if(index===null)return;
+  const event=categoryViewEvents(view)[index];if(!event)return;
+  const ids=categoryViewIds(view),value=$(ids.select).value,key=receivedCategoryKey(event);
+  if(value==="auto")delete receivedCategoryState.assignments[key];
+  else if(receivedCategoryById(value))receivedCategoryState.assignments[key]=value;
+  else return;
+  saveReceivedCategoryState();closeCategoryEditor(view);renderCategoryView(view);
+  toast("✅ Category updated on this device");
+}
+function createCategory(view){
+  const ids=categoryViewIds(view),input=$(ids.newInput);if(!input)return;
+  const name=input.value.trim();if(!name){input.focus();return;}
+  if(allReceivedCategories().some(c=>c.name.toLowerCase()===name.toLowerCase())){
+    toast("That category already exists");input.focus();return;
+  }
+  if(receivedCategoryState.custom.length>=50){toast("You can create up to 50 custom categories");return;}
+  const id="custom-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,7);
+  receivedCategoryState.custom.push({id,name:name.slice(0,30),icon:"📂",custom:true});
+  saveReceivedCategoryState();setCategoryViewFilter(view,id);input.value="";$(ids.newForm).hidden=true;
+  renderCategoryView(view);if(!$(ids.manager).hidden)renderCategoryManager(view);
+  toast("✅ Category created");
+}
+function renderCategoryManager(view){
+  const ids=categoryViewIds(view),el=$(ids.managerList);if(!el)return;
+  const custom=receivedCategoryState.custom;
+  if(!custom.length){el.innerHTML='<div class="empty">No custom categories yet.</div>';return;}
+  el.innerHTML=custom.map(c=>`<div class="category-manage-row" data-manage-category="${esc(c.id)}">
+    <input class="category-name-input" value="${esc(c.name)}" maxlength="30" aria-label="Category name">
+    <button type="button" class="btn sm ghost" data-save-category="${esc(c.id)}">Save</button>
+    <button type="button" class="btn sm ghost" data-delete-category="${esc(c.id)}">Delete</button>
+  </div>`).join("");
+  el.querySelectorAll("[data-save-category]").forEach(button=>button.onclick=()=>saveCategoryName(view,button.dataset.saveCategory));
+  el.querySelectorAll("[data-delete-category]").forEach(button=>button.onclick=()=>deleteCategory(view,button.dataset.deleteCategory));
+}
+function openCategoryManager(view){
+  const ids=categoryViewIds(view);$(ids.manager).hidden=false;renderCategoryManager(view);
+}
+function closeCategoryManager(view){$(categoryViewIds(view).manager).hidden=true;}
+function saveCategoryName(view,id){
+  const category=receivedCategoryState.custom.find(c=>c.id===id);if(!category)return;
+  const ids=categoryViewIds(view),rows=[...$(ids.managerList).querySelectorAll("[data-manage-category]")];
+  const row=rows.find(item=>item.dataset.manageCategory===id),input=row?row.querySelector("input"):null;if(!input)return;
+  const name=input.value.trim();if(!name){input.focus();return;}
+  if(allReceivedCategories().some(c=>c.id!==id&&c.name.toLowerCase()===name.toLowerCase())){
+    toast("That category already exists");input.focus();return;
+  }
+  category.name=name.slice(0,30);saveReceivedCategoryState();
+  renderCategoryView("received");renderCategoryView("sent");renderCategoryManager(view);
+  toast("✅ Category renamed");
+}
+function deleteCategory(view,id){
+  const category=receivedCategoryState.custom.find(c=>c.id===id);if(!category)return;
+  if(!confirm(`Delete category "${category.name}"? Files will return to automatic categories.`))return;
+  receivedCategoryState.custom=receivedCategoryState.custom.filter(c=>c.id!==id);
+  Object.keys(receivedCategoryState.assignments).forEach(key=>{if(receivedCategoryState.assignments[key]===id)delete receivedCategoryState.assignments[key];});
+  ["received","sent"].forEach(item=>{if(categoryViewFilter(item)===id)setCategoryViewFilter(item,"all");closeCategoryEditor(item);});
+  saveReceivedCategoryState();renderCategoryView("received");renderCategoryView("sent");renderCategoryManager(view);
+  toast("✅ Category deleted");
+}
+
+/* Compatibility wrappers keep the original Received controls and make the
+ * same category model available to the Sent tab. */
+function renderReceivedCategoryFilters(){renderCategoryFilters("received");}
+function openReceivedCategoryEditor(index){openCategoryEditor("received",index);}
+function closeReceivedCategoryEditor(){closeCategoryEditor("received");}
+function applyReceivedCategory(){applyCategory("received");}
+function createReceivedCategory(){createCategory("received");}
+function openSentCategoryEditor(index){openCategoryEditor("sent",index);}
+function closeSentCategoryEditor(){closeCategoryEditor("sent");}
+function applySentCategory(){applyCategory("sent");}
+function createSentCategory(){createCategory("sent");}
+loadReceivedCategoryState();
+
+function showFileTab(which){
+  const shared=which==="shared",sent=which==="sent",received=which==="received";
+  $("#sharedPanel").hidden=!shared;$("#sentPanel").hidden=!sent;$("#receivedPanel").hidden=!received;
+  $("#sharedTab").classList.toggle("active",shared);
+  $("#sentTab").classList.toggle("active",sent);
+  $("#receivedTab").classList.toggle("active",received);
+  $("#sharedTab").setAttribute("aria-selected",String(shared));
+  $("#sentTab").setAttribute("aria-selected",String(sent));
+  $("#receivedTab").setAttribute("aria-selected",String(received));
+}
+function renderCategoryList(view){
+  const ids=categoryViewIds(view),events=categoryViewEvents(view),filter=categoryViewFilter(view),el=$(ids.list);if(!el)return;
+  $(ids.count).textContent=events.length?("("+events.length+")"):"";
+  renderCategoryFilters(view);
+  const query=($(ids.search)?.value||"").trim().toLowerCase();
+  const visible=events.map((event,index)=>({event,index})).filter(({event})=>{
+    if(filter!=="all"&&receivedCategoryFor(event).id!==filter)return false;
+    return !query||String(event.name||"").toLowerCase().includes(query);
+  }).reverse();
+  if(!events.length){
+    el.innerHTML=view==="sent"?'<div class="empty">No sent files yet — files you upload will appear here.</div>':'<div class="empty">No received files yet — uploads from other devices and your downloads appear here.</div>';
+    return;
+  }
+  if(!visible.length){el.innerHTML='<div class="empty">No files match this category or search.</div>';return;}
+  el.innerHTML=visible.map(({event:e,index})=>{
+    const sent=view==="sent",upload=e.direction==="upload";
+    const direction=sent?"You sent this file to a paired device":(upload?"Uploaded to laptop":"Downloaded to phone");
+    const actor=e.device_id===deviceId?"You":(e.device_name||"Paired device");
+    const category=receivedCategoryFor(e),date=new Date((e.time||0)*1000).toLocaleString();
+    const recipientLine=sent&&Object.prototype.hasOwnProperty.call(e,"recipients")?` • To: ${recipientSummary(e.recipients)}`:"";
+    const available=sharedFiles.some(f=>f.name===e.name&&Number(f.size)===Number(e.size||0));
+    const receipt=receiptForEvent(e);
+    const receiptBadge=receipt&&(sent||e.direction==="download")?
+      `<span class="receipt-badge">✓ ${sent?"Delivered":"Verified"}</span>`:"";
+    const categoryAttr=sent?"data-sent-category":"data-received-category";
+    return `<div class="file-row ${sent?"sent-row":"received-row"}">
+      <div class="avatar dim">${fileIcon(e.name)}</div>
+      <div class="grow">
+        <div class="name">${esc(e.name)}</div>
+        <div class="file-direction">${esc(direction)}${esc(recipientLine)}${sent?"":` • ${esc(actor)}`}<span class="category-badge">${category.icon||"📂"} ${esc(category.name)}</span>${receiptBadge}</div>
+        <div class="sub">${fmtSize(e.size||0)} • ${esc(date)}${available?"":" • Not currently in Shared"}</div>
+      </div>
+      <div class="row-actions">
+        <button type="button" class="icon-btn" ${categoryAttr}="${index}" title="Change category" aria-label="Change category for ${esc(e.name)}">📂</button>
+        ${!sent&&available?`<button type="button" class="icon-btn" data-received-save="${index}" title="Receive and save directly" aria-label="Receive and save ${esc(e.name)}">💾</button>
+        <button type="button" class="icon-btn" data-received-download="${index}" title="Download" aria-label="Download ${esc(e.name)}">⬇️</button>`:""}
+      </div>
+    </div>`;
+  }).join("");
+  if(view==="sent"){
+    el.querySelectorAll("[data-sent-category]").forEach(button=>button.onclick=()=>openSentCategoryEditor(Number(button.dataset.sentCategory)));
+    return;
+  }
+  el.querySelectorAll("[data-received-category]").forEach(button=>button.onclick=()=>openReceivedCategoryEditor(Number(button.dataset.receivedCategory)));
+  el.querySelectorAll("[data-received-save]").forEach(button=>button.onclick=()=>{
+    const event=receivedEvents[Number(button.dataset.receivedSave)];
+    const file=sharedFiles.find(f=>f.name===event.name&&Number(f.size)===Number(event.size||0));
+    if(file)downloadFile(file,true);
+  });
+  el.querySelectorAll("[data-received-download]").forEach(button=>button.onclick=()=>{
+    const event=receivedEvents[Number(button.dataset.receivedDownload)];
+    const file=sharedFiles.find(f=>f.name===event.name&&Number(f.size)===Number(event.size||0));
+    if(file)downloadFile(file,false);
+  });
+}
+function renderReceived(){renderCategoryList("received");}
+function renderSent(){renderCategoryList("sent");}
+function renderFiles(list,received){
+  sharedFiles=Array.isArray(list)?list:[];
+  const history=Array.isArray(received)?received:[];
+  // The server keeps a shared activity history for compatibility. Each device
+  // gets its own library view: own uploads are Sent; other uploads and own
+  // downloads are Received. This prevents A's sent file appearing in A's
+  // Received tab while still appearing in B's Received tab.
+  receivedEvents=history.filter(e=>e.direction==="upload"?e.device_id!==deviceId:e.direction==="download"&&e.device_id===deviceId);
+  sentEvents=history.filter(e=>e.direction==="upload"&&e.device_id===deviceId);
+  renderReceived();renderSent();
+  const el=$("#fileList");
+  $("#fileCount").textContent=list.length?("("+list.length+")"):"";
+  if(!list.length){el.innerHTML='<div class="empty">No files shared yet.</div>';return;}
+  el.innerHTML=list.map(f=>{
+    const date=new Date(f.mtime*1000).toLocaleString();
+    const recipientLine=Object.prototype.hasOwnProperty.call(f,"recipients")?` • To: ${recipientSummary(f.recipients)}`:"";
+    return `<div class="file-row">
+      <div class="avatar dim">${fileIcon(f.name)}</div>
+      <div class="grow">
+        <div class="name">${esc(f.name)}</div>
+        <div class="sub">${fmtSize(f.size)} • ${esc(date)}${esc(recipientLine)}</div>
+      </div>
+      <button class="icon-btn" data-receive="${esc(f.name)}" title="Receive and save directly" aria-label="Receive and save ${esc(f.name)}">💾</button>
+      <button class="icon-btn" data-download="${esc(f.name)}" title="Download" aria-label="Download ${esc(f.name)}">⬇️</button>
+      <button class="icon-btn" data-del="${esc(f.name)}" title="Delete from this device" aria-label="Delete ${esc(f.name)} from this device">🗑️</button>
+    </div>`;
+  }).join("");
+  el.querySelectorAll("[data-receive]").forEach(b=>b.onclick=()=>downloadFile(sharedFiles.find(item=>item.name===b.dataset.receive),true));
+  el.querySelectorAll("[data-download]").forEach(b=>b.onclick=()=>downloadFile(sharedFiles.find(item=>item.name===b.dataset.download),false));
+  el.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{
+    if(!confirm("Delete "+b.dataset.del+" from your Shared list? It will remain available to other paired devices.")) return;
+    try{
+      await api("/api/files?name="+encodeURIComponent(b.dataset.del),{method:"DELETE"});
+      toast("🗑️ Deleted from this device: "+b.dataset.del);
+      heartbeat();
+    }catch(e){toast("❌ "+e.message);}
+  });
+}
+
+function receiptForEvent(event){
+  if(!event)return null;
+  return deliveryReceipts.find(receipt=>receipt.name===event.name&&
+    Number(receipt.size)===Number(event.size||0)&&
+    (!event.transfer_id||receipt.transfer_id===event.transfer_id))||null;
+}
+function renderReceipts(list){
+  if(Array.isArray(list))deliveryReceipts=list;
+  const el=$("#receiptList");
+  if(!el)return;
+  $("#exportReceiptsBtn").disabled=!deliveryReceipts.length;
+  if(!deliveryReceipts.length){
+    el.innerHTML='<div class="empty">No verified deliveries yet. Complete a checksum-verified download to create one.</div>';
+    return;
+  }
+  el.innerHTML=deliveryReceipts.slice().reverse().map(receipt=>{
+    const receiver=receipt.receiver_name||"Paired device";
+    const sender=receipt.sender_name||"Laptop shared file";
+    const relation=receipt.receiver_identity_hidden?"Delivered to paired device":
+      receipt.sender_id===deviceId?"Sent to "+receiver:
+      receipt.receiver_id===deviceId?"Received from "+sender:"Verified delivery";
+    const date=new Date((receipt.time||0)*1000).toLocaleString();
+    const method=receipt.method==="direct"?"direct save":"browser download";
+    return `<div class="receipt-row">
+      <div class="receipt-head"><div class="name">${fileIcon(receipt.name)} ${esc(receipt.name)}</div>
+        <span class="receipt-badge">✓ SHA-256 verified</span></div>
+      <div class="file-direction">${esc(relation)} • ${esc(date)} • ${esc(method)}</div>
+      <div class="sub">${fmtSize(receipt.size||0)} • receipt ${esc(receipt.receipt_id||"")}</div>
+      <code class="receipt-hash">SHA-256 ${esc(receipt.sha256||"")}</code>
+    </div>`;
+  }).join("");
+}
+function exportReceipts(){
+  if(!deliveryReceipts.length){toast("No verified deliveries to export");return;}
+  const payload={
+    schema:"oneclick-verified-delivery-receipts/v1",
+    application:"OneClick",exported_at:new Date().toISOString(),
+    device:{id:deviceId,name:myName},
+    verification:"Receiver-computed SHA-256 checked by the authenticated OneClick server",
+    receipts:deliveryReceipts.map(receipt=>({...receipt})),
+  };
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download="oneclick-verified-deliveries-"+new Date().toISOString().slice(0,10)+".json";
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1500);
+  toast("✅ Exported "+deliveryReceipts.length+" receipt(s) locally");
+}
+
+/* ---------- chunked, resumable, checksummed upload --------------------- */
+const CHUNK=4*1024*1024;               // fewer requests; server accepts up to 4 MB
+const MAX_FILE_BYTES=20*1024*1024*1024;
+const uploadQueue=[];                   // not-started tasks; completion rank is used when available
+const activeUploads=new Set();          // every eligible upload may run concurrently
+let uploadSequence=0;
+let uploadCompletionSequence=0;         // successful completion order for this browser session
+
+function formatDuration(seconds){
+  if(!Number.isFinite(seconds)||seconds<0) return "calculating…";
+  const total=Math.max(0,Math.ceil(seconds));
+  const h=Math.floor(total/3600), m=Math.floor((total%3600)/60), s=total%60;
+  if(h) return `${h}h ${m}m`;
+  if(m) return `${m}m ${s}s`;
+  return `${s}s`;
+}
+function formatSpeed(n){
+  if(!Number.isFinite(n)||n<=0) return "—";
+  if(n>=1024*1024*1024) return (n/(1024*1024*1024)).toFixed(2)+" GB/s";
+  if(n>=1024*1024) return (n/(1024*1024)).toFixed(1)+" MB/s";
+  if(n>=1024) return (n/1024).toFixed(1)+" KB/s";
+  return n.toFixed(0)+" B/s";
+}
+function fileIdFor(file){
+  // Stable across retries and page reloads, so the server can resume the same part file.
+  const hash=new Sha256();
+  hash.update(new TextEncoder().encode(`${file.name}|${file.size}|${file.lastModified||0}`));
+  return "f"+hash.digestHex().slice(0,24);
+}
+function recipientPayload(task){
+  return task.recipientsExplicit?{recipients:task.recipients}:{};
+}
+function recipientDevices(){
+  return pairedDevices.filter(d=>d&&d.id&&d.id!==deviceId&&d.paired!==false);
+}
+function recipientName(id){
+  const device=recipientDevices().find(d=>d.id===id);
+  return device?device.name:"Paired device";
+}
+function recipientSummary(recipients){
+  if(recipients===null||recipients===undefined)return "All paired devices";
+  const ids=Array.isArray(recipients)?recipients:[];
+  if(!ids.length)return "Only you";
+  return ids.map(recipientName).join(", ");
+}
+function setRecipientInputsDisabled(row,disabled){
+  row.querySelectorAll(".recipient-options input").forEach(input=>input.disabled=!!disabled);
+}
+function renderRecipientOptions(container,selected,onChange,onAll){
+  if(!container)return;
+  const devices=recipientDevices();
+  if(!devices.length){container.innerHTML='<span class="muted">No other paired devices yet</span>';return;}
+  const selectedIds=selected===null||selected===undefined?devices.map(d=>d.id):(Array.isArray(selected)?selected:[]);
+  const allButton=onAll?'<button type="button" class="btn ghost sm recipient-all-btn">All paired</button>':"";
+  container.innerHTML=allButton+devices.map(d=>`<label class="recipient-option"><input type="checkbox" value="${esc(d.id)}" ${selectedIds.includes(d.id)?"checked":""}> ${esc(d.name)}</label>`).join("");
+  const allButtonElement=container.querySelector(".recipient-all-btn");
+  if(allButtonElement)allButtonElement.onclick=onAll;
+  container.querySelectorAll("input[type=checkbox]").forEach(input=>{
+    input.onchange=()=>{
+      const ids=[...container.querySelectorAll("input[type=checkbox]:checked")].map(item=>item.value);
+      // Selecting every current device is an explicit fixed list. Use the
+      // All paired button to restore the dynamic legacy scope instead.
+      onChange(ids);
+    };
+  });
+}
+function updateRecipientLabel(task){
+  const summary=task.row.row.querySelector(".recipient-summary");
+  if(summary)summary.textContent="Recipients: "+recipientSummary(task.recipients);
+}
+function renderBatchRecipientPicker(){
+  const container=$("#batchRecipientOptions");if(!container)return;
+  const summary=$("#batchRecipientSummary");if(summary)summary.textContent=recipientSummary(batchRecipients);
+  renderRecipientOptions(container,batchRecipients,value=>{
+    batchRecipients=value;batchRecipientsExplicit=true;
+    if(summary)summary.textContent=recipientSummary(value);
+  },()=>{
+    batchRecipients=null;batchRecipientsExplicit=true;renderBatchRecipientPicker();
+  });
+}
+function refreshRecipientPickers(){
+  renderBatchRecipientPicker();
+  [...activeUploads,...uploadQueue].forEach(task=>{if(task.renderRecipients)task.renderRecipients();});
+}
+function changeTaskRecipients(task,value){
+  if(task.finalizing||["done","failed","cancelled"].includes(task.row.state.status))return;
+  task.recipients=value;task.recipientsExplicit=true;
+  if(task.renderRecipients)task.renderRecipients();
+  if(task.fileId&&task.serverReady){
+    api("/api/upload/recipients",{method:"POST",body:JSON.stringify({file_id:task.fileId,recipients:value})})
+      .then(()=>heartbeat()).catch(e=>toast("Recipient update will be applied at finish: "+e.message));
+  }else heartbeat();
+}
+function updateUploadSummary(){
+  const tasks=[...activeUploads,...uploadQueue];
+  const pending=tasks.filter(t=>["queued","uploading","paused","finishing"].includes(t.row.state.status));
+  const remaining=pending.reduce((sum,t)=>sum+t.row.state.remaining,0);
+  const el=$("#uploadSummary");
+  if(!pending.length){el.textContent="";return;}
+  const active=[...activeUploads].filter(t=>t.row.state.status==="uploading");
+  const paused=pending.filter(t=>t.row.state.status==="paused").length;
+  const speed=active.reduce((sum,t)=>sum+(Number(t.row.state.speed)||0),0);
+  const concurrency=`Unlimited batch • ${activeUploads.size} active`;
+  if(paused&&!active.length){el.textContent=`${concurrency} • ${paused} paused • ${fmtSize(remaining)} remaining`;return;}
+  if(remaining<=0){el.textContent=`${concurrency} • Finishing…`;return;}
+  if(speed>0){
+    el.textContent=`${concurrency} • Batch remaining: ~${formatDuration(remaining/speed)} • ${formatSpeed(speed)}`;
+  }else{
+    el.textContent=`${concurrency} • ${pending.length} file(s) • ${fmtSize(remaining)} total`;
+  }
+}
+function addUploadRow(file){
+  const row=document.createElement("div");row.className="up-row";
+  row.innerHTML=`<div class="name">${fileIcon(file.name)} ${esc(file.name)}</div>
+    <div class="sub"><span class="pct">Queued</span> • ${fmtSize(file.size)}</div>
+    <details class="recipient-details">
+      <summary class="recipient-summary">Recipients: All paired devices</summary>
+      <div class="recipient-options"></div>
+    </details>
+    <div class="upload-stats">Queued • first finished first</div>
+    <div class="bar"><i></i></div>
+    <div class="transfer-actions">
+      <button type="button" class="btn ghost pause-btn">Pause</button>
+      <button type="button" class="btn ghost cancel-btn">Cancel</button>
+    </div>`;
+  $("#uploadList").appendChild(row);
+  const bar=row.querySelector(".bar>i"), pct=row.querySelector(".pct");
+  const stats=row.querySelector(".upload-stats"),pauseBtn=row.querySelector(".pause-btn"),cancelBtn=row.querySelector(".cancel-btn");
+  const state={file,offset:0,initialOffset:0,startedAt:0,lastAt:0,lastOffset:0,failedAt:0,
+    speed:0,remaining:file.size,status:"queued"};
+  return{
+    file,row,state,
+    bindControls(onPause,onCancel){pauseBtn.onclick=onPause;cancelBtn.onclick=onCancel;},
+    queued(){state.status="queued";state.remaining=file.size;stats.textContent="Queued • first finished first";pauseBtn.disabled=false;cancelBtn.disabled=false;pauseBtn.textContent="Pause";row.classList.remove("paused");setRecipientInputsDisabled(row,false);},
+    start(offset){
+      const now=performance.now();
+      state.offset=offset;state.initialOffset=offset;state.remaining=Math.max(0,file.size-offset);
+      state.startedAt=now;state.lastAt=now;state.lastOffset=offset;state.speed=0;state.status="uploading";
+      pauseBtn.disabled=false;cancelBtn.disabled=false;pauseBtn.textContent="Pause";row.classList.remove("paused");
+      bar.style.width=(file.size?offset/file.size*100:100)+"%";
+      pct.textContent=(file.size?Math.floor(offset/file.size*100):100)+"%";
+      stats.textContent="Preparing transfer…";
+    },
+    progress(offset){
+      if(state.status==="paused") return;
+      const now=performance.now();
+      state.offset=offset;state.remaining=Math.max(0,file.size-offset);state.status="uploading";
+      if(!state.startedAt){state.startedAt=now;state.lastAt=now;state.lastOffset=state.initialOffset;}
+      const elapsed=(now-state.lastAt)/1000, delta=offset-state.lastOffset;
+      if(elapsed>=0.2&&delta>=0){
+        const instant=delta/elapsed;
+        state.speed=state.speed?state.speed*0.65+instant*0.35:instant;
+        state.lastAt=now;state.lastOffset=offset;
+      }
+      const sessionSeconds=(now-state.startedAt)/1000;
+      const sessionBytes=Math.max(0,offset-state.initialOffset);
+      const average=sessionSeconds>0?sessionBytes/sessionSeconds:0;
+      const speed=state.speed||average;
+      if(speed>0) state.speed=speed;
+      const eta=speed>0?state.remaining/speed:null;
+      bar.style.width=(file.size?offset/file.size*100:100)+"%";
+      pct.textContent=(file.size?Math.floor(offset/file.size*100):100)+"%";
+      stats.textContent=speed>0?`${formatSpeed(speed)} • ~${formatDuration(eta)} left`:"Preparing transfer…";
+      updateUploadSummary();
+    },
+    pause(message){
+      state.status="paused";state.speed=0;row.classList.add("paused");
+      pct.textContent="Paused";stats.textContent=message||"Paused — partial file kept";
+      pauseBtn.textContent="Resume";pauseBtn.disabled=false;cancelBtn.disabled=false;
+      updateUploadSummary();
+    },
+    resume(){state.status="uploading";row.classList.remove("paused");pauseBtn.textContent="Pause";stats.textContent="Resuming…";updateUploadSummary();},
+    finalizing(){state.status="finishing";pauseBtn.disabled=true;cancelBtn.disabled=true;stats.textContent="Finishing…";setRecipientInputsDisabled(row,true);},
+    done(name){
+      state.status="done";state.remaining=0;state.offset=file.size;row.classList.remove("paused");
+      pauseBtn.disabled=true;cancelBtn.disabled=true;
+      bar.style.width="100%";pct.textContent="Done ✓";
+      const elapsed=state.startedAt?(performance.now()-state.startedAt)/1000:0;
+      stats.textContent=`✅ ${name} • ${fmtSize(file.size)}${elapsed?` • ${formatDuration(elapsed)}`:""}`;
+      setRecipientInputsDisabled(row,true);
+      setTimeout(()=>row.remove(),5000);
+      updateUploadSummary();
+    },
+    fail(msg){
+      state.status="failed";state.failedAt=Date.now();state.remaining=0;row.classList.remove("paused");
+      pct.textContent="Failed";stats.textContent=msg;bar.style.background="var(--bad)";
+      setRecipientInputsDisabled(row,true);
+      pauseBtn.disabled=true;cancelBtn.disabled=false;
+      updateUploadSummary();
+    },
+    cancel(){state.status="cancelled";state.remaining=0;row.remove();updateUploadSummary();}
+  };
+}
+function transferAbortError(message){
+  const error=new Error(message||"Transfer stopped");error.name="AbortError";return error;
+}
+function throwIfTransferStopped(task){
+  if(task&&(task.paused||task.cancelled))
+    throw transferAbortError(task.cancelled?"Transfer canceled":"Transfer paused");
+}
+async function createHashPipeline(file,initialOffset,task){
+  // Large files use a worker so hashing can overlap the network transfer.
+  if(file.size>=16*1024*1024&&typeof Worker!=="undefined"){
+    let worker=null;
+    try{worker=new Worker("/sha-worker.js");}catch(e){worker=null;}
+    if(worker){
+      let nextId=0,settled=false,resolveFinal;
+      const pending=new Map();
+      const finalPromise=new Promise(resolve=>{resolveFinal=resolve;});
+      const settle=data=>{
+        if(settled) return;
+        settled=true;
+        pending.forEach(item=>item.resolve({error:data.error||"Hash worker failed"}));
+        pending.clear();resolveFinal(data);
+      };
+      const cancel=()=>{settle({error:"Hash canceled"});worker.terminate();};
+      if(task) task.cancelHash=cancel;
+      worker.onmessage=event=>{
+        const data=event.data||{};
+        if(data.id!==undefined&&pending.has(data.id)){
+          const item=pending.get(data.id);pending.delete(data.id);item.resolve(data);
+        }
+        if(data.final) settle(data);
+      };
+      worker.onerror=event=>settle({error:event.message||"Hash worker failed"});
+      const post=(bytes,final)=>{
+        if(settled) throw new Error("Hash worker failed");
+        const id=++nextId,copy=bytes.slice();
+        const promise=new Promise(resolve=>pending.set(id,{resolve}));
+        try{worker.postMessage({id,buffer:copy.buffer,final:!!final},[copy.buffer]);}
+        catch(e){pending.delete(id);throw e;}
+        return promise;
+      };
+      try{
+        for(let p=0;p<initialOffset;p+=CHUNK){
+          throwIfTransferStopped(task);
+          const bytes=new Uint8Array(await file.slice(p,Math.min(p+CHUNK,initialOffset)).arrayBuffer());
+          throwIfTransferStopped(task);
+          const result=await post(bytes,false);
+          if(result.error) throw new Error(result.error);
+        }
+      }catch(e){cancel();throw e;}
+      return{
+        add(bytes,final){throwIfTransferStopped(task);return post(bytes,final);},
+        async finish(){
+          const result=await finalPromise;worker.terminate();
+          if(result.error) throw new Error(result.error);
+          if(!result.digest) throw new Error("Hash worker returned no digest");
+          return result.digest;
+        },
+        cancel
+      };
+    }
+  }
+
+  // Small files and browsers without Worker support use the local implementation.
+  const hasher=new Sha256();
+  for(let p=0;p<initialOffset;p+=CHUNK){
+    throwIfTransferStopped(task);
+    hasher.update(new Uint8Array(await file.slice(p,Math.min(p+CHUNK,initialOffset)).arrayBuffer()));
+  }
+  let finalDigest=null;
+  return{
+    add(bytes,final){throwIfTransferStopped(task);hasher.update(bytes);if(final) finalDigest=hasher.digestHex();},
+    async finish(){throwIfTransferStopped(task);return finalDigest||hasher.digestHex();},
+    cancel(){}
+  };
+}
+async function hashRemaining(file,offset,pipeline,task){
+  // Bounded acknowledgements prevent the worker queue from growing with the
+  // file size, while this loop runs independently of the network request.
+  throwIfTransferStopped(task);
+  if(offset>=file.size){await pipeline.add(new Uint8Array(0),true);return;}
+  for(let p=offset;p<file.size;p+=CHUNK){
+    throwIfTransferStopped(task);
+    const end=Math.min(p+CHUNK,file.size);
+    const bytes=new Uint8Array(await file.slice(p,end).arrayBuffer());
+    throwIfTransferStopped(task);
+    await pipeline.add(bytes,end===file.size);
+  }
+}
+function sendStream(fileId,offset,blob,row,task){
+  // XHR can send a Blob directly from disk; unlike fetch chunks this needs only
+  // one request and does not require reading the whole file into memory.
+  let xhr;
+  const promise=new Promise((resolve,reject)=>{
+    xhr=new XMLHttpRequest();task.xhr=xhr;
+    xhr.open("POST","/api/upload/stream",true);
+    xhr.setRequestHeader("Authorization","Bearer "+token);
+    xhr.setRequestHeader("X-File-Id",fileId);
+    xhr.setRequestHeader("X-Offset",String(offset));
+    xhr.setRequestHeader("Content-Type","application/octet-stream");
+    xhr.upload.onprogress=event=>{
+      if(!task.paused&&!task.cancelled&&event.lengthComputable)
+        row.progress(offset+Math.min(event.loaded,blob.size));
+    };
+    xhr.onload=()=>{
+      if(task.xhr===xhr) task.xhr=null;
+      let data={};try{data=JSON.parse(xhr.responseText||"{}");}catch(e){}
+      if(xhr.status===423){task.paused=true;row.pause();reject(transferAbortError("Upload paused"));return;}
+      if(xhr.status>=200&&xhr.status<300){resolve(data);return;}
+      const error=new Error(data.error||`HTTP ${xhr.status}`);
+      if(xhr.status>=400&&xhr.status<500) error.fatal=true;
+      reject(error);
+    };
+    xhr.onerror=()=>{
+      if(task.xhr===xhr) task.xhr=null;
+      reject(task.paused||task.cancelled?transferAbortError():new Error("connection lost — reselect the file to resume"));
+    };
+    xhr.onabort=()=>{
+      if(task.xhr===xhr) task.xhr=null;
+      reject(transferAbortError(task.cancelled?"Transfer canceled":"Transfer paused"));
+    };
+    xhr.send(blob);
+  });
+  promise.abort=()=>{if(xhr) xhr.abort();};
+  return promise;
+}
+async function finishUpload(task,fileId,pipeline,row){
+  throwIfTransferStopped(task);
+  const digest=await pipeline.finish();
+  throwIfTransferStopped(task);
+  task.finalizing=true;row.finalizing();
+  const fin=await api("/api/upload/finish",{method:"POST",signal:task.controller.signal,
+    body:JSON.stringify({file_id:fileId,sha256:digest,...recipientPayload(task)})});
+  task.finalizing=false;task.serverReady=false;
+  if(Object.prototype.hasOwnProperty.call(fin,"recipients"))task.recipients=fin.recipients;
+  updateRecipientLabel(task);
+  // Once the server accepts finish, the file is complete even if the page was
+  // paused at the same moment. Refresh the Received tab in either case.
+  if(!task.cancelled){row.done(fin.name);toast("✅ "+fin.name+" shared");}
+  heartbeat();
+}
+async function uploadFile(file,row,task){
+  const fileId=task.fileId||fileIdFor(file);task.fileId=fileId;
+  const controller=new AbortController();task.controller=controller;
+  task.abort=()=>{
+    controller.abort();
+    if(task.xhr) task.xhr.abort();
+    if(task.cancelHash) task.cancelHash();
+  };
+  let pipeline=null;
+  try{
+    throwIfTransferStopped(task);
+    const st=await api("/api/upload/start",{method:"POST",signal:controller.signal,
+      body:JSON.stringify({file_id:fileId,name:file.name,size:file.size,...recipientPayload(task)})});
+    task.serverReady=true;
+    if(Object.prototype.hasOwnProperty.call(st,"recipients")){
+      task.recipients=st.recipients;updateRecipientLabel(task);
+    }
+    if(task.cancelled){
+      api("/api/upload/cancel",{method:"POST",body:JSON.stringify({file_id:fileId})}).catch(()=>{});
+      throw transferAbortError("Transfer canceled");
+    }
+    if(st.paused||task.paused){
+      task.paused=true;row.pause();
+      api("/api/upload/pause",{method:"POST",body:JSON.stringify({file_id:fileId})}).catch(()=>{});
+      throw transferAbortError("Upload paused");
+    }
+    const offset=st.received||0;
+    pipeline=await createHashPipeline(file,offset,task);
+    task.cancelHash=()=>pipeline.cancel();
+    throwIfTransferStopped(task);
+    row.start(offset);task.started=true;heartbeat();
+
+    if(file.size>=16*1024*1024&&typeof XMLHttpRequest!=="undefined"){
+      const uploadPromise=sendStream(fileId,offset,file.slice(offset),row,task);
+      const hashPromise=hashRemaining(file,offset,pipeline,task);
+      let result;
+      try{
+        const results=await Promise.all([uploadPromise,hashPromise]);result=results[0];
+      }catch(e){if(uploadPromise.abort) uploadPromise.abort();throw e;}
+      throwIfTransferStopped(task);
+      if(result.received!==file.size) throw new Error("Upload offset changed — reselect the file to resume");
+      row.progress(file.size);
+      await finishUpload(task,fileId,pipeline,row);
+      return;
+    }
+
+    const sendChunk=async(chunkOffset,bytes)=>{
+      let result=null,lastError="connection lost";
+      for(let attempt=0;attempt<3&&!result;attempt++){
+        throwIfTransferStopped(task);
+        try{
+          const res=await fetch("/api/upload/chunk",{method:"POST",signal:controller.signal,
+            headers:{Authorization:"Bearer "+token,"X-File-Id":fileId,
+              "X-Offset":String(chunkOffset),"Content-Type":"application/octet-stream"},body:bytes});
+          let data={};try{data=await res.json();}catch(e){}
+          if(res.status===423){task.paused=true;row.pause();throw transferAbortError("Upload paused");}
+          if(!res.ok){
+            const error=new Error(data.error||`HTTP ${res.status}`);
+            if(res.status>=400&&res.status<500) error.fatal=true;
+            throw error;
+          }
+          result=data;
+        }catch(e){
+          if(task.paused||task.cancelled||e.name==="AbortError") throw transferAbortError();
+          lastError=e.message;if(e.fatal) break;
+          await sleep(350*(attempt+1));
+        }
+      }
+      if(!result) throw new Error(lastError+" — reselect the file to resume");
+      return result;
+    };
+
+    let current=null,currentOffset=offset,finalScheduled=false;
+    while(currentOffset<file.size){
+      throwIfTransferStopped(task);
+      if(!current){
+        const end=Math.min(currentOffset+CHUNK,file.size);
+        current={offset:currentOffset,hashScheduled:false,
+          bytes:new Uint8Array(await file.slice(currentOffset,end).arrayBuffer())};
+      }
+      if(!current.hashScheduled){
+        const isLast=current.offset+current.bytes.length>=file.size;
+        pipeline.add(current.bytes,isLast);current.hashScheduled=true;
+        if(isLast) finalScheduled=true;
+      }
+      const thisOffset=current.offset,thisBytes=current.bytes;
+      const uploadPromise=sendChunk(thisOffset,thisBytes);uploadPromise.catch(()=>{});
+      const nextOffset=thisOffset+thisBytes.length;
+      let next=null;
+      if(nextOffset<file.size){
+        const nextEnd=Math.min(nextOffset+CHUNK,file.size);
+        next={offset:nextOffset,hashScheduled:false,
+          bytes:new Uint8Array(await file.slice(nextOffset,nextEnd).arrayBuffer())};
+        const nextIsLast=nextOffset+next.bytes.length>=file.size;
+        pipeline.add(next.bytes,nextIsLast);next.hashScheduled=true;
+        if(nextIsLast) finalScheduled=true;
+      }
+      const result=await uploadPromise;
+      throwIfTransferStopped(task);
+      if(result.received!==nextOffset) throw new Error("Upload offset changed — reselect the file to resume");
+      row.progress(nextOffset);currentOffset=nextOffset;current=next;
+    }
+    if(!finalScheduled) pipeline.add(new Uint8Array(0),true);
+    await finishUpload(task,fileId,pipeline,row);
+  }catch(e){
+    if(pipeline) pipeline.cancel();
+    if(task.cancelled) api("/api/upload/cancel",{method:"POST",body:JSON.stringify({file_id:fileId})}).catch(()=>{});
+    if(task.cancelled||task.paused||e.name==="AbortError") throw e;
+    row.fail(e.message);toast("❌ "+file.name+": "+e.message);
+  }finally{
+    if(pipeline) pipeline.cancel();
+    task.finalizing=false;
+    if(task.controller===controller){task.controller=null;task.abort=null;task.xhr=null;task.cancelHash=null;}
+  }
+}
+async function runUploadTask(task){
+  while(!task.cancelled){
+    if(task.paused){task.row.pause();await sleep(150);continue;}
+    try{await uploadFile(task.file,task.row,task);return;}
+    catch(e){
+      if(task.cancelled) return;
+      if(e.name==="AbortError"&&!task.paused) task.paused=true;
+      if(task.paused||e.name==="AbortError"){task.row.pause();continue;}
+      task.row.fail(e.message);toast("❌ "+task.file.name+": "+e.message);return;
+    }
+  }
+}
+function recordUploadCompletion(task){
+  // Keep the first successfully finished file at the top of the batch. The
+  // rank also lets a later requeued task retain its completion-order priority.
+  if(task.completionOrder) return;
+  task.completionOrder=++uploadCompletionSequence;
+  task.row.row.dataset.completionOrder=String(task.completionOrder);
+  const list=$("#uploadList");
+  const next=[...list.children].find(el=>el!==task.row.row&&
+    Number(el.dataset.completionOrder||Number.MAX_SAFE_INTEGER)>task.completionOrder);
+  list.insertBefore(task.row.row,next||null);
+}
+function processQueue(){
+  // There is deliberately no concurrency ceiling. Completion order, rather
+  // than file size, determines priority whenever a task has a completion rank;
+  // new tasks retain their selection order until they finish.
+  for(let i=uploadQueue.length-1;i>=0;i--)if(uploadQueue[i].cancelled)uploadQueue.splice(i,1);
+  const rank=task=>task.completionOrder||Number.MAX_SAFE_INTEGER;
+  uploadQueue.sort((a,b)=>rank(a)-rank(b)||(a.sequence||0)-(b.sequence||0));
+  while(uploadQueue.length){
+    const index=uploadQueue.findIndex(task=>!task.cancelled&&!task.paused);
+    if(index<0)break;
+    const task=uploadQueue.splice(index,1)[0];
+    activeUploads.add(task);
+    updateUploadSummary();
+    const finishSlot=()=>{
+      if(task.row.state.status==="done")recordUploadCompletion(task);
+      activeUploads.delete(task);
+      updateUploadSummary();
+      processQueue();
+    };
+    runUploadTask(task).catch(e=>{
+      if(!task.cancelled){
+        task.row.fail(e.message);
+        toast("❌ "+task.file.name+": "+e.message);
+      }
+    }).then(finishSlot,finishSlot);
+  }
+  updateUploadSummary();
+}
+function setUploadControlBusy(task,busy){
+  task.controlBusy=busy;
+  const pause=task.row.row.querySelector(".pause-btn"),cancel=task.row.row.querySelector(".cancel-btn");
+  const inactive=["done","failed","cancelled","finishing"].includes(task.row.state.status);
+  pause.disabled=busy||inactive;cancel.disabled=busy||inactive;
+}
+async function toggleUploadPause(task){
+  if(task.cancelled||task.finalizing||task.controlBusy) return;
+  if(!task.paused){
+    task.paused=true;task.row.pause();if(task.abort) task.abort();
+    if(!task.fileId||!task.serverReady){processQueue();return;}
+    setUploadControlBusy(task,true);
+    try{await api("/api/upload/pause",{method:"POST",body:JSON.stringify({file_id:task.fileId})});}
+    catch(e){if(!task.cancelled) toast("Pause will be retried on resume: "+e.message);}
+    finally{setUploadControlBusy(task,false);heartbeat();}
+  }else{
+    setUploadControlBusy(task,true);
+    try{
+      let restart=false;
+      if(task.fileId&&task.serverReady){
+        try{await api("/api/upload/resume",{method:"POST",body:JSON.stringify({file_id:task.fileId})});}
+        catch(e){
+          if(/unknown upload|not found/i.test(e.message)) restart=true;
+          else throw e;
+        }
+      }
+      task.paused=false;if(restart) task.serverReady=false;
+      if(task.started) task.row.resume();else task.row.queued();
+    }catch(e){task.row.pause(e.message);toast("❌ "+e.message);}
+    finally{setUploadControlBusy(task,false);heartbeat();}
+  }
+  processQueue();
+}
+function cancelUpload(task){
+  if(task.cancelled||task.finalizing) return;
+  task.cancelled=true;task.paused=false;task.serverReady=false;if(task.abort) task.abort();
+  const index=uploadQueue.indexOf(task);if(index>=0) uploadQueue.splice(index,1);
+  if(task.fileId) api("/api/upload/cancel",{method:"POST",body:JSON.stringify({file_id:task.fileId})}).catch(()=>{});
+  task.row.cancel();updateUploadSummary();processQueue();heartbeat();
+}
+function handleFiles(files){
+  [...files].forEach(file=>{
+    const row=addUploadRow(file),sequence=uploadSequence++;
+    const baseId=fileIdFor(file);
+    const usedIds=new Set([...activeUploads,...uploadQueue].map(task=>task.fileId).filter(Boolean));
+    // Keep the original stable ID for normal resume, but never share a live
+    // server upload ID between two files with identical name/size/mtime.
+    const fileId=usedIds.has(baseId)?baseId+"-"+sequence.toString(36):baseId;
+    const task={file,row,sequence,completionOrder:null,recipients:batchRecipients===null?null:[...batchRecipients],
+      recipientsExplicit:batchRecipientsExplicit,paused:false,cancelled:false,finalizing:false,controlBusy:false,
+      started:false,serverReady:false,fileId,controller:null,abort:null,xhr:null,cancelHash:null};
+    row.bindControls(()=>toggleUploadPause(task),()=>cancelUpload(task));
+    task.renderRecipients=()=>{
+      const options=row.row.querySelector(".recipient-options");
+      renderRecipientOptions(options,task.recipients,value=>changeTaskRecipients(task,value),()=>changeTaskRecipients(task,null));
+      updateRecipientLabel(task);
+      setRecipientInputsDisabled(row.row,["finishing","done","failed","cancelled"].includes(task.row.state.status));
+    };
+    task.renderRecipients();
+    if(file.size>MAX_FILE_BYTES){row.fail("File exceeds the 20 GB limit");return;}
+    row.queued();uploadQueue.push(task);
+  });
+  updateUploadSummary();processQueue();
+}
+
+/* ---------- wiring ----------------------------------------------------- */
+$("#pairBtn").onclick=pair;
+$("#applyBatchRecipients").onclick=()=>{
+  const tasks=[...activeUploads,...uploadQueue].filter(task=>!task.finalizing&&!["done","failed","cancelled"].includes(task.row.state.status));
+  const recipients=batchRecipients===null?null:[...batchRecipients];
+  tasks.forEach(task=>changeTaskRecipients(task,recipients===null?null:[...recipients]));
+  toast(tasks.length?`✅ Recipients applied to ${tasks.length} file(s)`:"✅ Recipients set for new files");
+};
+$("#exportReceiptsBtn").onclick=exportReceipts;
+$("#sharedTab").onclick=()=>showFileTab("shared");
+$("#sentTab").onclick=()=>showFileTab("sent");
+$("#receivedTab").onclick=()=>showFileTab("received");
+$("#receivedSearch").oninput=renderReceived;
+$("#manageCategoriesBtn").onclick=()=>openCategoryManager("received");
+$("#closeCategoryManagerBtn").onclick=()=>closeCategoryManager("received");
+$("#newCategoryBtn").onclick=()=>{
+  const form=$("#newCategoryForm");form.hidden=!form.hidden;
+  if(!form.hidden)$("#newCategoryName").focus();
+};
+$("#cancelCategoryBtn").onclick=()=>{$("#newCategoryForm").hidden=true;};
+$("#createCategoryBtn").onclick=createReceivedCategory;
+$("#newCategoryName").addEventListener("keydown",e=>{if(e.key==="Enter")createReceivedCategory();});
+$("#applyCategoryBtn").onclick=applyReceivedCategory;
+$("#closeCategoryBtn").onclick=closeReceivedCategoryEditor;
+$("#sentSearch").oninput=renderSent;
+$("#sentManageCategoriesBtn").onclick=()=>openCategoryManager("sent");
+$("#sentCloseCategoryManagerBtn").onclick=()=>closeCategoryManager("sent");
+$("#sentNewCategoryBtn").onclick=()=>{
+  const form=$("#sentNewCategoryForm");form.hidden=!form.hidden;
+  if(!form.hidden)$("#sentNewCategoryName").focus();
+};
+$("#sentCancelCategoryBtn").onclick=()=>{$("#sentNewCategoryForm").hidden=true;};
+$("#sentCreateCategoryBtn").onclick=createSentCategory;
+$("#sentNewCategoryName").addEventListener("keydown",e=>{if(e.key==="Enter")createSentCategory();});
+$("#sentApplyCategoryBtn").onclick=applySentCategory;
+$("#sentCloseCategoryBtn").onclick=closeSentCategoryEditor;
+$("#pinInput").addEventListener("keydown",e=>{if(e.key==="Enter")pair();});
+$("#discBtn").onclick=()=>{logout();toast("Disconnected");};
+$("#devName").value=myName||defaultName();
+$("#dropZone").onclick=()=>$("#fileInput").click();
+$("#fileInput").onchange=e=>{handleFiles(e.target.files);e.target.value="";};
+["dragover","dragenter"].forEach(ev=>$("#dropZone").addEventListener(ev,e=>{e.preventDefault();$("#dropZone").classList.add("over");}));
+["dragleave","drop"].forEach(ev=>$("#dropZone").addEventListener(ev,e=>{e.preventDefault();$("#dropZone").classList.remove("over");}));
+$("#dropZone").addEventListener("drop",e=>handleFiles(e.dataTransfer.files));
+
+/* Show PIN/QR details on the laptop's pairing page (localhost only). */
+refreshHostPanel();
+hostTimer=setInterval(refreshHostPanel,2000);
+
+/* QR pairing or auto-reconnect with a saved session. */
+(async function boot(){
+  $("#devName").value=myName||defaultName();
+  const hashParams=new URLSearchParams(location.hash.replace(/^#/, ""));
+  const queryParams=new URLSearchParams(location.search);
+  const qrTicket=hashParams.get("qr")||queryParams.get("qr");
+  if(qrTicket){
+    await pairWithQr(qrTicket);
+    return;
+  }
+  if(token){
+    try{
+      const r=await api("/api/heartbeat",{method:"POST",body:JSON.stringify({name:myName,kind})});
+      enterMain(r.server);
+      return;
+    }catch(e){ logout(); }
+  }
+})();
+</script>
+</body>
+</html>
